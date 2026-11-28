@@ -1,0 +1,3101 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
+  <title>Project OS • Minimalist Growth & Routine</title>
+
+  <!-- iOS Home Screen & Status Bar Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Project OS" />
+  <meta name="theme-color" content="#050507" />
+
+  <!-- Inline SVG App Icon -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='42' fill='%23050507'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%2327272a' stroke-width='11'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%2310b981' stroke-width='11' stroke-dasharray='260 340' stroke-linecap='round' transform='rotate(-90 90 90)'/%3E%3Ctext x='90' y='98' text-anchor='middle' fill='%23fafafa' font-family='-apple-system,sans-serif' font-size='30' font-weight='700' letter-spacing='-1'%3EOS%3C/text%3E%3C/svg%3E" />
+
+  <!-- Inline Web App Manifest -->
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Project%20OS%22%2C%22short_name%22%3A%22Project%20OS%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23050507%22%2C%22theme_color%22%3A%22%23050507%22%7D" />
+
+  <style>
+    /* =========================================================================
+       1. OLED OBSIDIAN DESIGN TOKENS & PER-CATEGORY ACCENT THEMES
+       ========================================================================= */
+    :root {
+      --bg-base: #050507;
+      --bg-surface: rgba(20, 20, 24, 0.84);
+      --bg-surface-solid: #121216;
+      --bg-subtle: rgba(255, 255, 255, 0.036);
+      --bg-hover: rgba(255, 255, 255, 0.072);
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-top: rgba(255, 255, 255, 0.16);
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-tertiary: #71717a;
+
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.13);
+      --accent-glow: rgba(16, 185, 129, 0.22);
+      --accent-border: rgba(16, 185, 129, 0.36);
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --tab-height: 60px;
+      --ui-scale: 1;
+    }
+
+    body[data-theme="diet"]     { --accent: #10b981; --accent-soft: rgba(16,185,129,0.13);  --accent-glow: rgba(16,185,129,0.22);  --accent-border: rgba(16,185,129,0.36); }
+    body[data-theme="training"] { --accent: #38bdf8; --accent-soft: rgba(56,189,248,0.13);  --accent-glow: rgba(56,189,248,0.22);  --accent-border: rgba(56,189,248,0.36); }
+    body[data-theme="debloat"]  { --accent: #2dd4bf; --accent-soft: rgba(45,212,191,0.13);  --accent-glow: rgba(45,212,191,0.22);  --accent-border: rgba(45,212,191,0.36); }
+    body[data-theme="skin"]     { --accent: #f59e0b; --accent-soft: rgba(245,158,11,0.13);  --accent-glow: rgba(245,158,11,0.22);  --accent-border: rgba(245,158,11,0.36); }
+    body[data-theme="hair"]     { --accent: #a78bfa; --accent-soft: rgba(167,139,250,0.14); --accent-glow: rgba(167,139,250,0.24); --accent-border: rgba(167,139,250,0.38); }
+    body[data-theme="progress"] { --accent: #34d399; --accent-soft: rgba(52,211,153,0.13);  --accent-glow: rgba(52,211,153,0.22);  --accent-border: rgba(52,211,153,0.36); }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 13.5px;
+      -webkit-text-size-adjust: 100%;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: clip;
+      background:
+        radial-gradient(ellipse 84% 44% at 50% -12%, var(--accent-soft), transparent 66%),
+        var(--bg-base);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      font-size: calc(0.94rem * var(--ui-scale));
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.35s ease;
+    }
+
+    /* =========================================================================
+       2. STICKY GLASS HEADER & FLOATING 6-TAB BOTTOM BAR
+       ========================================================================= */
+    .ios-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: calc(var(--safe-top) + 10px) 14px 10px 14px;
+      background: rgba(5, 5, 7, 0.85);
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .header-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.025em;
+    }
+
+    .meta-sub {
+      font-size: 0.74rem;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chip-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .chip-pill.accent {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--text-primary);
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px calc(var(--tab-height) + var(--safe-bottom) + 34px) 14px;
+    }
+
+    .ios-tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      height: calc(var(--tab-height) + var(--safe-bottom));
+      padding: 4px 6px var(--safe-bottom) 6px;
+      background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
+      border-top: 1px solid var(--border-hairline);
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 2px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-tertiary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: 12px;
+      padding: 4px 2px;
+      font-size: 9.5px;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .tab-dot {
+      font-size: 8.5px;
+      font-weight: 700;
+      opacity: 0.86;
+    }
+
+    /* =========================================================================
+       3. FROSTED GLASS CARDS, HERO TELEMETRY & INTERACTIVE CONTROLS
+       ========================================================================= */
+    .card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-hairline);
+      border-top-color: var(--border-top);
+      border-radius: 20px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      animation: fadeSlideIn 0.2s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-card {
+      background:
+        radial-gradient(circle at 90% 15%, var(--accent-glow), transparent 55%),
+        linear-gradient(160deg, var(--accent-soft) 0%, rgba(20, 20, 24, 0.92) 58%);
+      border-color: var(--accent-border);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .card-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin: 2px 0 0 0;
+      line-height: 1.38;
+    }
+
+    .eyebrow {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .hero-stat {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+    }
+
+    .hero-stat span {
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .btn-primary {
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #04130d;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .btn-google {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-weight: 600;
+      font-size: 0.86rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+      color: var(--text-tertiary);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .or-divider::before, .or-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border-hairline);
+    }
+
+    .btn-secondary {
+      min-height: 36px;
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      font-weight: 600;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-secondary:hover { background: var(--bg-hover); }
+
+    .btn-ghost {
+      min-height: 30px;
+      padding: 4px 9px;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-hairline);
+      font-weight: 600;
+      font-size: 0.74rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .btn-danger {
+      min-height: 36px;
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: rgba(244, 63, 94, 0.12);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.28);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .segmented {
+      display: grid;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 13px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border-hairline);
+      margin-bottom: 10px;
+    }
+
+    .seg-btn {
+      min-height: 31px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.77rem;
+      font-weight: 600;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-surface-solid);
+      color: var(--text-primary);
+      border: 1px solid var(--border-top);
+    }
+
+    .pill-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      min-height: 31px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .pill.active, .survey-option.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .survey-option {
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      margin-bottom: 7px;
+      cursor: pointer;
+    }
+
+    .check-item.done {
+      background: rgba(255, 255, 255, 0.015);
+      border-color: transparent;
+      opacity: 0.56;
+    }
+
+    .check-box {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      border-radius: 7px;
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .check-item.done .check-box {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #04130d;
+    }
+
+    .check-title {
+      font-size: 0.87rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .check-item.done .check-title {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .check-desc {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin: 3px 0 0 0;
+      line-height: 1.38;
+    }
+
+    .action-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 26px;
+      padding: 3px 9px;
+      margin-top: 7px;
+      margin-right: 5px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--text-primary);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .subtle-callout {
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      line-height: 1.42;
+    }
+
+    .safety-callout {
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: rgba(244, 63, 94, 0.09);
+      border: 1px solid rgba(244, 63, 94, 0.26);
+      font-size: 0.75rem;
+      color: #fecdd3;
+      line-height: 1.4;
+    }
+
+    .ios-input, .ios-select {
+      width: 100%;
+      min-height: 38px;
+      background: rgba(0, 0, 0, 0.48);
+      border: 1px solid var(--border-hairline);
+      border-radius: 11px;
+      padding: 7px 11px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .ios-input:focus, .ios-select:focus {
+      border-color: var(--accent);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .switch-pill {
+      width: 40px;
+      height: 23px;
+      border-radius: 999px;
+      background: #27272a;
+      position: relative;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .switch-pill::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #fafafa;
+      transition: transform 0.2s ease;
+    }
+
+    .switch-pill.on { background: var(--accent); }
+    .switch-pill.on::after { transform: translateX(17px); }
+
+    .ai-box {
+      background: linear-gradient(180deg, rgba(24, 24, 30, 0.92) 0%, rgba(14, 14, 18, 0.96) 100%);
+      border: 1px solid var(--border-hairline);
+      border-top-color: var(--border-top);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .ai-messages {
+      max-height: 195px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .msg-bubble {
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 0.82rem;
+      line-height: 1.42;
+      max-width: 92%;
+      word-break: break-word;
+    }
+
+    .msg-ai {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      align-self: flex-start;
+    }
+
+    .msg-user {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      align-self: flex-end;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      background: #121216;
+      border: 1px solid var(--border-top);
+      border-radius: 22px;
+      padding: 16px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 62px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 70;
+      background: #18181b;
+      border: 1px solid var(--accent-border);
+      color: var(--text-primary);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fafafa;
+      cursor: pointer;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+
+    .day-pill {
+      min-height: 38px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .meal-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      margin-bottom: 6px;
+    }
+
+    .meal-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #18181b;
+      flex-shrink: 0;
+    }
+
+    .photo-slot {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 13px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .photo-preview-box {
+      width: 100%;
+      height: 76px;
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px dashed var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: var(--text-tertiary);
+      font-size: 0.72rem;
+    }
+
+    .photo-preview-box img { width: 100%; height: 100%; object-fit: cover; }
+
+    .status-banner {
+      padding: 8px 11px;
+      border-radius: 11px;
+      font-size: 0.78rem;
+      margin-bottom: 9px;
+    }
+    .status-error { background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.35); color: #fda4af; }
+    .status-ok { background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--text-primary); }
+  </style>
+</head>
+<body data-theme="diet">
+  <!-- Firebase Compat SDKs (v11.x) -->
+  <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore-compat.js"></script>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Sticky Glass Top Header -->
+  <header class="ios-header">
+    <div class="header-inner">
+      <div style="min-width:0;flex:1;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="brand-title">Project OS</span>
+          <span id="streakPill" class="chip-pill">🔥 1d</span>
+          <button type="button" id="headerAccountChip" class="chip-pill accent" onclick="openAccountModal('account')">🔒 Locked</button>
+        </div>
+        <div id="headerSubStats" class="meta-sub">Sign in to begin</div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <button type="button" class="btn-ghost" onclick="openAccountModal('account')">Account</button>
+        <button type="button" id="headerAiBtn" class="btn-ghost" style="display:none;" onclick="openAccountModal('ai')">AI</button>
+        <div id="headerRingWrap" style="display:none;position:relative;width:32px;height:32px;align-items:center;justify-content:center;" title="Overall Daily Completion">
+          <svg width="32" height="32" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="14.5" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3"></circle>
+            <circle id="overallRing" cx="18" cy="18" r="14.5" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="91.1" stroke-dashoffset="91.1" stroke-linecap="round" transform="rotate(-90 18 18)"></circle>
+          </svg>
+          <span id="overallPctText" style="position:absolute;font-size:0.62rem;font-weight:700;">0%</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main id="appMain" class="app-shell"></main>
+
+  <!-- Floating 6-Tab Bottom Bar (Unlocked after Sign-In + Onboarding Survey) -->
+  <nav id="bottomTabBar" class="ios-tabbar" style="display:none;" aria-label="Categories">
+    <button type="button" class="tab-btn active" data-tab="diet" onclick="switchTab('diet')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>
+      <span>Diet</span>
+      <span id="badge-diet" class="tab-dot">0%</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="training" onclick="switchTab('training')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M4 9v6"/><path d="M20 9v6"/><line x1="12" y1="6.5" x2="12" y2="17.5"/></svg>
+      <span>Training</span>
+      <span id="badge-training" class="tab-dot">0%</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="debloat" onclick="switchTab('debloat')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+      <span>Debloat</span>
+      <span id="badge-debloat" class="tab-dot">0%</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="skin" onclick="switchTab('skin')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.4l-1.9-5.8L4 10.7l6.1-1.9L12 3z"/></svg>
+      <span>Skin</span>
+      <span id="badge-skin" class="tab-dot">0%</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="hair" onclick="switchTab('hair')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/></svg>
+      <span>Hair</span>
+      <span id="badge-hair" class="tab-dot">0%</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="progress" onclick="switchTab('progress')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Progress</span>
+      <span id="badge-progress" class="tab-dot">0%</span>
+    </button>
+  </nav>
+
+  <!-- Account & AI Setup Modal -->
+  <div id="accountModal" class="modal-backdrop" onclick="if(event.target===this) closeAccountModal()">
+    <div class="modal-sheet">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Account & Settings</h3>
+          <p class="card-sub">Profile metrics, retake survey & cloud sync</p>
+        </div>
+        <button type="button" class="btn-ghost" onclick="closeAccountModal()">Close</button>
+      </div>
+
+      <div class="segmented" style="grid-template-columns:repeat(3,1fr);">
+        <button type="button" id="modeBtn-account" class="seg-btn active" onclick="setAccountModalSection('account')">Profile</button>
+        <button type="button" id="modeBtn-create" class="seg-btn" onclick="setAccountModalSection('create')">+ New Account</button>
+        <button type="button" id="modeBtn-ai" class="seg-btn" onclick="setAccountModalSection('ai')">AI & Scale</button>
+      </div>
+
+      <div id="modalFeedbackBanner" class="status-banner" style="display:none;"></div>
+
+      <div id="modalSection-account">
+        <div id="activeSessionBox" style="background:var(--bg-subtle);border:1px solid var(--border-hairline);border-radius:14px;padding:10px;margin-bottom:10px;"></div>
+
+        <div id="signInFormPanel" style="background:var(--bg-subtle);border:1px solid var(--border-hairline);border-radius:14px;padding:11px;margin-bottom:10px;">
+          <button type="button" class="btn-google" style="margin-bottom:4px;" onclick="signInWithGoogle()">
+            <svg width="17" height="17" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.48z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.1C3.23 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.26A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.26 5.38l4.02-3.1z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.23 2.7 1.26 6.62l4.02 3.1c.95-2.85 3.6-4.97 6.72-4.97z"/></svg>
+            <span>Continue with Google</span>
+          </button>
+          <div class="or-divider">OR</div>
+          <div style="margin-bottom:8px;">
+            <label class="field-label" for="loginEmailInput">Email</label>
+            <input id="loginEmailInput" type="email" class="ios-input" placeholder="Enter your email" />
+          </div>
+          <div style="margin-bottom:9px;">
+            <label class="field-label" for="loginPasswordInput">Password</label>
+            <input id="loginPasswordInput" type="password" class="ios-input" placeholder="Enter your password" onkeydown="if(event.key==='Enter') submitAccountLogin()" />
+          </div>
+          <button type="button" class="btn-primary" style="width:100%;" onclick="submitAccountLogin()">Continue with Email</button>
+        </div>
+
+        <div id="signedInProfilePanel" style="display:none;">
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div>
+              <label class="field-label" for="editDisplayName">Display Name</label>
+              <input id="editDisplayName" type="text" class="ios-input" placeholder="Your name" />
+            </div>
+            <div>
+              <label class="field-label" for="editEmailDisplay">Email</label>
+              <input id="editEmailDisplay" type="text" class="ios-input" disabled style="opacity:0.6;" />
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:8px;">
+            <div>
+              <label class="field-label" for="editAge">Age</label>
+              <input id="editAge" type="number" class="ios-input" placeholder="Age" />
+            </div>
+            <div>
+              <label class="field-label" for="editSex">Sex</label>
+              <select id="editSex" class="ios-select">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="editGoal">Goal</label>
+              <select id="editGoal" class="ios-select">
+                <option value="lean_gain">Lean Gain</option>
+                <option value="maintenance">Maintenance</option>
+                <option value="recomp_cut">Recomp / Cut</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div>
+              <label class="field-label" for="editHeight">Height (cm)</label>
+              <input id="editHeight" type="number" step="0.5" class="ios-input" placeholder="cm" />
+            </div>
+            <div>
+              <label class="field-label" for="editWeight">Weight (kg)</label>
+              <input id="editWeight" type="number" step="0.1" class="ios-input" placeholder="kg" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div>
+              <label class="field-label" for="editLocation">City / Location</label>
+              <input id="editLocation" type="text" class="ios-input" placeholder="City" />
+            </div>
+            <div>
+              <label class="field-label" for="editClimate">Season / Climate</label>
+              <input id="editClimate" type="text" class="ios-input" placeholder="Season / Climate" />
+            </div>
+          </div>
+
+          <input id="editFacePhotoInput" type="file" accept="image/*" capture="user" style="display:none;" onchange="handleAccountPhotoUpload('face', event)" />
+          <input id="editPhysiquePhotoInput" type="file" accept="image/*" style="display:none;" onchange="handleAccountPhotoUpload('physique', event)" />
+
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div class="photo-slot">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:0.72rem;font-weight:600;">Face (Device-Only)</span>
+                <button type="button" class="btn-ghost" style="min-height:20px;padding:0 5px;" onclick="clearAccountPhoto('face')">Clear</button>
+              </div>
+              <div id="editFacePreview" class="photo-preview-box">Device-Only</div>
+              <button type="button" class="btn-secondary" style="min-height:28px;font-size:0.72rem;" onclick="triggerFileInput('editFacePhotoInput')">Upload</button>
+            </div>
+            <div class="photo-slot">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:0.72rem;font-weight:600;">Physique (Device-Only)</span>
+                <button type="button" class="btn-ghost" style="min-height:20px;padding:0 5px;" onclick="clearAccountPhoto('physique')">Clear</button>
+              </div>
+              <div id="editPhysiquePreview" class="photo-preview-box">Device-Only</div>
+              <button type="button" class="btn-secondary" style="min-height:28px;font-size:0.72rem;" onclick="triggerFileInput('editPhysiquePhotoInput')">Upload</button>
+            </div>
+          </div>
+
+          <div class="switch-row" onclick="toggleEditVisionOptIn()">
+            <div>
+              <div style="font-weight:600;font-size:0.8rem;">Include device photos in Gemini Vision</div>
+              <div style="font-size:0.71rem;color:var(--text-secondary);">Kept strictly on this device (never uploaded to Firestore)</div>
+            </div>
+            <div id="editVisionOptInPill" class="switch-pill"></div>
+          </div>
+
+          <button type="button" class="btn-primary" style="width:100%;margin-bottom:7px;" onclick="saveSignedInProfile()">Save & Sync Profile</button>
+          <div class="grid-2" style="margin-bottom:7px;">
+            <button type="button" class="btn-secondary" onclick="reopenOnboardingSurvey()">Retake Setup Survey</button>
+            <button type="button" class="btn-secondary" onclick="signOutCurrentAccount()">Sign Out</button>
+          </div>
+          <div class="grid-2" style="margin-bottom:7px;">
+            <button type="button" class="btn-secondary" onclick="exportVaultJson()">Export Backup JSON</button>
+            <button type="button" class="btn-secondary" onclick="triggerFileInput('importVaultJsonInput')">Import Backup JSON</button>
+          </div>
+          <input id="importVaultJsonInput" type="file" accept="application/json,.json" style="display:none;" onchange="importVaultJson(event)" />
+          <button type="button" class="btn-danger" style="width:100%;" onclick="resetSignedInProgress()">Reset Today's Progress</button>
+        </div>
+      </div>
+
+      <div id="modalSection-create" style="display:none;">
+        <button type="button" class="btn-google" style="margin-bottom:4px;" onclick="signInWithGoogle()">
+          <svg width="17" height="17" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.48z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.1C3.23 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.26A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.26 5.38l4.02-3.1z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.23 2.7 1.26 6.62l4.02 3.1c.95-2.85 3.6-4.97 6.72-4.97z"/></svg>
+          <span>Continue with Google</span>
+        </button>
+        <div class="or-divider">OR CREATE WITH EMAIL</div>
+        <div style="margin-bottom:8px;">
+          <label class="field-label" for="newAccEmail">Email</label>
+          <input id="newAccEmail" type="email" class="ios-input" placeholder="you@example.com" />
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="field-label" for="newAccPassword">Password (6+ chars, unique to this app)</label>
+          <input id="newAccPassword" type="password" class="ios-input" placeholder="At least 6 characters" />
+        </div>
+        <button type="button" class="btn-primary" style="width:100%;" onclick="createNewVaultAccount()">Create Account & Start Survey</button>
+      </div>
+
+      <div id="modalSection-ai" style="display:none;">
+        <div style="background:var(--bg-subtle);border:1px solid var(--border-hairline);border-radius:13px;padding:10px;margin-bottom:10px;font-size:0.79rem;color:var(--text-secondary);">
+          <strong style="color:var(--text-primary);display:block;margin-bottom:2px;">Engine: <span id="aiEngineStatusLabel" style="color:var(--accent);">Smart Local Specialist</span></strong>
+          Optional free key from <strong>aistudio.google.com/apikey</strong> for <code>gemini-2.5-flash</code>.
+        </div>
+        <label class="field-label" for="geminiApiKeyInput">Gemini API Key (Optional)</label>
+        <input id="geminiApiKeyInput" type="password" class="ios-input" placeholder="AIzaSy..." />
+        <div style="margin-top:11px;">
+          <span class="field-label">Text Scale</span>
+          <div class="segmented" style="grid-template-columns:repeat(3,1fr);">
+            <button type="button" class="seg-btn scale-btn" data-scale="0.9" onclick="setUiScale(0.9)">90%</button>
+            <button type="button" class="seg-btn scale-btn active" data-scale="1" onclick="setUiScale(1)">100%</button>
+            <button type="button" class="seg-btn scale-btn" data-scale="1.1" onclick="setUiScale(1.1)">110%</button>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <button type="button" class="btn-primary" onclick="saveGeminiApiKey()">Save Key</button>
+          <button type="button" class="btn-secondary" onclick="clearGeminiApiKey()">Offline Mode</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Meal Photo / Text Scanner Modal -->
+  <div id="mealScannerModal" class="modal-backdrop" onclick="if(event.target===this) closeMealScanner()">
+    <div class="modal-sheet">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Log Meal</h3>
+          <p class="card-sub">Photo or text macro estimator • Bone & calcium notes</p>
+        </div>
+        <button type="button" class="btn-ghost" onclick="closeMealScanner()">Close</button>
+      </div>
+
+      <input id="cameraInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleMealImageSelected(event)" />
+      <input id="galleryInput" type="file" accept="image/*" style="display:none;" onchange="handleMealImageSelected(event)" />
+
+      <div class="grid-2" style="margin-bottom:8px;">
+        <button type="button" class="btn-primary" onclick="triggerFileInput('cameraInput')">📸 Camera</button>
+        <button type="button" class="btn-secondary" onclick="triggerFileInput('galleryInput')">🖼️ Gallery</button>
+      </div>
+
+      <div style="display:flex;gap:6px;margin-bottom:9px;">
+        <input id="mealTextPrompt" type="text" class="ios-input" placeholder="e.g., 3 rotis, rajma, curd" onkeydown="if(event.key==='Enter') analyzeTextMeal()" />
+        <button type="button" class="btn-secondary" onclick="analyzeTextMeal()">Estimate</button>
+      </div>
+
+      <div id="scannerLoading" style="display:none;padding:7px;border-radius:10px;background:var(--accent-soft);font-size:0.8rem;font-weight:600;margin-bottom:8px;text-align:center;">
+        Analyzing meal...
+      </div>
+
+      <div style="background:var(--bg-subtle);border:1px solid var(--border-hairline);border-radius:14px;padding:11px;">
+        <div style="display:flex;gap:9px;align-items:center;margin-bottom:9px;">
+          <img id="scannerThumbPreview" class="meal-thumb" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2318181b'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-size='22'%3E%F0%9F%8D%BD%EF%B8%8F%3C/text%3E%3C/svg%3E" alt="Meal" />
+          <div style="flex:1;min-width:0;">
+            <label class="field-label" for="scanMealName">Meal Name</label>
+            <input id="scanMealName" type="text" class="ios-input" placeholder="Meal name" />
+          </div>
+        </div>
+
+        <span class="field-label">Portion Multiplier</span>
+        <div class="segmented" style="grid-template-columns:repeat(4,1fr);">
+          <button type="button" class="seg-btn mult-btn" data-mult="0.75" onclick="applyScanMultiplier(0.75)">0.75x</button>
+          <button type="button" class="seg-btn mult-btn active" data-mult="1" onclick="applyScanMultiplier(1)">1.0x</button>
+          <button type="button" class="seg-btn mult-btn" data-mult="1.25" onclick="applyScanMultiplier(1.25)">1.25x</button>
+          <button type="button" class="seg-btn mult-btn" data-mult="1.5" onclick="applyScanMultiplier(1.5)">1.5x</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:9px;">
+          <div>
+            <label class="field-label" for="scanMealProtein">Protein (g)</label>
+            <input id="scanMealProtein" type="number" class="ios-input" value="20" />
+          </div>
+          <div>
+            <label class="field-label" for="scanMealCalories">Calories (kcal)</label>
+            <input id="scanMealCalories" type="number" class="ios-input" value="450" />
+          </div>
+        </div>
+
+        <div id="scanBoneNote" class="subtle-callout" style="margin-bottom:9px;">
+          Pair with curd/dahi, milk, or calcium-rich foods (sesame/paneer/greens) to support bone density & lean growth.
+        </div>
+
+        <button type="button" class="btn-primary" style="width:100%;" onclick="saveScannedMeal()">+ Add Meal</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function() {
+  "use strict";
+
+  // =========================================================================
+  // 1. FIREBASE CONFIGURATION (project-os-c2f3a) & SAFE STORAGE
+  // =========================================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyCAAB6q8rJU8WCxCwSLvYk3sAJjIL1MTM0",
+    authDomain: "project-os-c2f3a.firebaseapp.com",
+    projectId: "project-os-c2f3a",
+    storageBucket: "project-os-c2f3a.firebasestorage.app",
+    messagingSenderId: "768078486685",
+    appId: "1:768078486685:web:7567c7970f5f1917734874",
+    measurementId: "G-ECX8MPMBQN"
+  };
+
+  let fbApp = null, fbAuth = null, fbDb = null, currentFirebaseUser = null;
+  let cloudLeaderboardRows = [];
+  let unsubCloudLeaderboard = null;
+  let authScreenMode = "signin"; // "signin" or "create"
+  let surveyStepIndex = 0;
+
+  try {
+    if (window.firebase && firebaseConfig.apiKey) {
+      fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+      fbAuth = firebase.auth();
+      fbDb = firebase.firestore();
+    }
+  } catch (err) {
+    console.warn("Firebase init warning:", err);
+  }
+
+  function safeJsonParse(raw, fallback) {
+    try {
+      if (typeof raw !== "string" || !raw.trim()) return fallback;
+      return JSON.parse(raw);
+    } catch (_) { return fallback; }
+  }
+
+  const VAULT_STORAGE_KEY = "project_os_survey_v1";
+  let memoryStore = {};
+  const safeStorage = {
+    getItem(key) {
+      try { if (window.localStorage) return window.localStorage.getItem(key); } catch (_) {}
+      return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+    },
+    setItem(key, value) {
+      const str = String(value);
+      memoryStore[key] = str;
+      try { if (window.localStorage) { window.localStorage.setItem(key, str); return true; } } catch (_) {}
+      return false;
+    }
+  };
+
+  let editPhotoDraft = { face: "", physique: "", optIn: false };
+  let scanState = { baseProtein: 20, baseCalories: 450, multiplier: 1, thumb: "", boneNote: "Pair with curd/dahi, milk, or calcium-rich foods (sesame/paneer/greens) to support bone density & lean growth." };
+
+  const getTodayKey = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  const getYesterdayKey = () => {
+    const d = new Date(Date.now() - 86400000);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  const isAuthenticated = () => Boolean(currentFirebaseUser && currentFirebaseUser.uid);
+
+  function compressImageFile(file, maxDim, quality) {
+    return new Promise((resolve, reject) => {
+      try {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Read error"));
+        reader.onload = function(ev) {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Image error"));
+          img.onload = function() {
+            const canvas = document.createElement("canvas");
+            let w = img.width || maxDim, h = img.height || maxDim;
+            if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+            canvas.width = w; canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = String(ev.target?.result || "");
+        };
+        reader.readAsDataURL(file);
+      } catch (err) { reject(err); }
+    });
+  }
+
+  // =========================================================================
+  // 2. ACCOUNT DATA MODEL (NO PRE-FILLED NAME, AGE, HEIGHT, OR WEIGHT)
+  // =========================================================================
+  function createBlankAccountRecord(uid, email, displayName) {
+    const cleanName = String(displayName || (email ? email.split("@")[0] : "")).trim().slice(0, 40);
+    return {
+      uid: String(uid || "local_user"),
+      email: String(email || ""),
+      surveyCompleted: false,
+      profile: {
+        displayName: cleanName,
+        age: null,
+        sex: "",
+        heightCm: null,
+        weightKg: null,
+        location: "",
+        climate: "",
+        goalMode: "lean_gain",
+        facePhoto: "",
+        physiquePhoto: "",
+        includePhotosInVision: false
+      },
+      aiOpen: { diet: false, training: false, debloat: false, skin: false, hair: false, progress: false },
+      lastDate: getTodayKey(),
+      streak: 1,
+      lastStreakCompletedDate: "",
+      diet: {
+        protein: 0,
+        calories: 0,
+        proteinHistory: [],
+        meals: [],
+        filter: "all",
+        builderMode: "nonveg",
+        checks: { d_bfast: false, d_lunch: false, d_snack: false, d_dinner: false, d_calcium: false, d_water: false, d_vitd: false, d_upgrade: false },
+        syncedChecks: {},
+        weights: [],
+        chat: []
+      },
+      training: {
+        mode: "strength",
+        rhythm: ["Strength", "Impact", "Rest", "Strength", "Impact", "Strength", "Rest"],
+        checks: { t_warmup: false, t_main1: false, t_main2: false, t_main3: false, t_posture: false, t_breaks: false, t_fuel: false },
+        logs: [],
+        chat: []
+      },
+      debloat: {
+        filter: "all",
+        rescueExpanded: false,
+        triggerLogOpen: false,
+        decoderTab: "puffiness",
+        checks: { b_morning_water: false, b_cool_compress: false, b_steady_sodium: false, b_pace_meals: false, b_potassium: false, b_walk: false, b_no_late_salt: false, b_sleep: false, b_no_crash: false },
+        logs: [],
+        chat: []
+      },
+      skin: {
+        dryAlert: false,
+        cleanserMode: "cetaphil",
+        logOpen: false,
+        checks: { s_am_cleanse: false, s_am_moist: false, s_am_spf: false, s_pm_cleanse: false, s_pm_moist: false, s_oral_posture: false, s_study_breaks: false, s_no_jaw_hacks: false, s_nails_hygiene: false, s_screen_winddown: false },
+        logs: [],
+        chat: []
+      },
+      hair: {
+        week: 1,
+        goalWeeks: 12,
+        targetStyle: "Low taper fade sides, grow out top",
+        texture: "Wavy",
+        dryScalpAlert: false,
+        lastFadeDate: "",
+        weeksSinceFade: 0,
+        checks: { h_protein: false, h_gentle_wash: false, h_ends_cond: false, h_winter_protect: false, h_no_top_trim: false },
+        logs: [],
+        chat: []
+      },
+      progress: {
+        subTab: "overview",
+        lbSort: "score",
+        chat: []
+      }
+    };
+  }
+
+  function normalizeAccount(rawAcc, uidKey, emailFallback) {
+    const base = createBlankAccountRecord(uidKey, emailFallback, rawAcc?.profile?.displayName || "");
+    const acc = {
+      ...base,
+      ...(rawAcc && typeof rawAcc === "object" ? rawAcc : {}),
+      uid: uidKey,
+      email: emailFallback || rawAcc?.email || base.email,
+      surveyCompleted: Boolean(rawAcc?.surveyCompleted),
+      profile: { ...base.profile, ...(rawAcc?.profile || {}) },
+      aiOpen: { ...base.aiOpen, ...(rawAcc?.aiOpen || {}) },
+      streak: Math.max(1, Number(rawAcc?.streak) || 1),
+      diet: { ...base.diet, ...(rawAcc?.diet || {}), checks: { ...base.diet.checks, ...(rawAcc?.diet?.checks || {}) }, syncedChecks: { ...(rawAcc?.diet?.syncedChecks || {}) } },
+      training: { ...base.training, ...(rawAcc?.training || {}), checks: { ...base.training.checks, ...(rawAcc?.training?.checks || {}) } },
+      debloat: { ...base.debloat, ...(rawAcc?.debloat || {}), checks: { ...base.debloat.checks, ...(rawAcc?.debloat?.checks || {}) } },
+      skin: { ...base.skin, ...(rawAcc?.skin || {}), checks: { ...base.skin.checks, ...(rawAcc?.skin?.checks || {}) } },
+      hair: { ...base.hair, ...(rawAcc?.hair || {}), checks: { ...base.hair.checks, ...(rawAcc?.hair?.checks || {}) } },
+      progress: { ...base.progress, ...(rawAcc?.progress || {}) }
+    };
+
+    const today = getTodayKey();
+    if (acc.lastDate !== today) {
+      if (acc.lastStreakCompletedDate !== getYesterdayKey() && acc.lastStreakCompletedDate !== today) acc.streak = 1;
+      acc.lastDate = today;
+      acc.diet.protein = 0; acc.diet.calories = 0; acc.diet.proteinHistory = []; acc.diet.meals = []; acc.diet.syncedChecks = {};
+      ["diet", "training", "debloat", "skin", "hair"].forEach(cat => {
+        Object.keys(acc[cat].checks).forEach(k => { acc[cat].checks[k] = false; });
+      });
+    }
+    return acc;
+  }
+
+  function loadVault() {
+    const parsed = safeJsonParse(safeStorage.getItem(VAULT_STORAGE_KEY), null);
+    if (!parsed || typeof parsed !== "object") return { activeTab: "diet", uiScale: 1, apiKey: "", accounts: {} };
+    return {
+      activeTab: ["diet", "training", "debloat", "skin", "hair", "progress"].includes(parsed.activeTab) ? parsed.activeTab : "diet",
+      uiScale: [0.9, 1, 1.1].includes(Number(parsed.uiScale)) ? Number(parsed.uiScale) : 1,
+      apiKey: typeof parsed.apiKey === "string" ? parsed.apiKey : "",
+      accounts: parsed.accounts && typeof parsed.accounts === "object" ? parsed.accounts : {}
+    };
+  }
+
+  let vault = loadVault();
+  let currentModalSection = "account";
+
+  function saveVaultLocal() {
+    if (!isAuthenticated()) return;
+    safeStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(vault));
+  }
+
+  function getActiveAccount() {
+    if (!isAuthenticated()) return null;
+    const uid = currentFirebaseUser.uid;
+    if (!vault.accounts[uid]) vault.accounts[uid] = normalizeAccount(null, uid, currentFirebaseUser.email || "");
+    return vault.accounts[uid];
+  }
+
+  function computeAccountMetrics(acc) {
+    const p = acc?.profile || {};
+    const h = Math.max(90, Math.min(240, Number(p.heightCm) || 170));
+    const w = Math.max(20, Math.min(250, Number(p.weightKg) || 55));
+    const bmi = Number((w / Math.pow(h / 100, 2)).toFixed(1));
+    const proteinMin = Math.max(40, Math.round(w * 1.6));
+    const proteinMax = Math.max(proteinMin + 10, Math.round(w * 2.0));
+    return { bmi, proteinMin, proteinMax, proteinCap: proteinMax };
+  }
+
+  function formatLocationClimate(p) {
+    const loc = (p?.location || "").trim();
+    const clim = (p?.climate || "").trim();
+    if (!loc && !clim) return "Profile Ready";
+    if (!loc) return clim;
+    if (!clim || loc.toLowerCase() === clim.toLowerCase() || loc.toLowerCase().includes(clim.toLowerCase())) return loc;
+    return `${loc} • ${clim}`;
+  }
+
+  function applySurveyIntegrationToAccount(acc) {
+    const p = acc.profile;
+    const w = Number(p.weightKg) || 55;
+    const h = Number(p.heightCm) || 170;
+    const age = Number(p.age) || 16;
+    const sex = p.sex || "Male";
+    const name = p.displayName || (acc.email ? acc.email.split("@")[0] : "Member");
+    const locText = formatLocationClimate(p);
+    const isCold = /winter|cold|kashmir|snow|frost/i.test(locText);
+
+    if (!Array.isArray(acc.diet.weights) || !acc.diet.weights.length) {
+      acc.diet.weights = [{ date: "Start", kg: Number(w.toFixed(1)) }];
+    } else {
+      acc.diet.weights[acc.diet.weights.length - 1] = {
+        date: acc.diet.weights[acc.diet.weights.length - 1].date || "Now",
+        kg: Number(w.toFixed(1))
+      };
+    }
+
+    acc.skin.dryAlert = isCold;
+    acc.skin.cleanserMode = isCold ? "cetaphil" : "salicinamide";
+    acc.hair.dryScalpAlert = isCold;
+
+    const m = computeAccountMetrics(acc);
+    acc.diet.chat = [{
+      role: "ai",
+      text: `Configured for ${name} (${age}${sex[0]}, ${h} cm, ${w} kg, ${locText}). Daily protein target: ${m.proteinMin}–${m.proteinMax}g.`,
+      actions: [{ label: "+12g Eggs", cmd: "diet_add_12" }, { label: "+15g Paneer", cmd: "diet_add_15" }]
+    }];
+    acc.training.chat = [{
+      role: "ai",
+      text: `Strength (3–4x/wk) + impact/conditioning without a treadmill (2–3x/wk) set up for ${locText}.`,
+      actions: [{ label: "✓ Warm-Up", cmd: "train_check_warmup" }]
+    }];
+    acc.debloat.chat = [{
+      role: "ai",
+      text: `Steady water, sodium, and paced meals configured for ${w} kg without dehydration stunts.`,
+      actions: [{ label: "✓ Morning Rescue", cmd: "debloat_rescue_done" }]
+    }];
+    acc.skin.chat = [{
+      role: "ai",
+      text: `Skincare & posture routine set for ${locText} (${isCold ? "Dry-air barrier mode" : "Standard barrier mode"}).`,
+      actions: [{ label: "✓ AM Routine", cmd: "skin_check_am" }]
+    }];
+    acc.hair.chat = [{
+      role: "ai",
+      text: `Hair grow-out set to ${acc.hair.goalWeeks} weeks (${acc.hair.texture}) with low taper fade on sides/back.`,
+      actions: [{ label: "Copy Barber Script", cmd: "hair_copy_script" }]
+    }];
+    acc.progress.chat = [{
+      role: "ai",
+      text: `Tracking daily completion, ${m.proteinMin}g protein floor, weigh-ins, and leaderboard rank for ${name}.`,
+      actions: [{ label: "Leaderboard", cmd: "prog_open_lb" }]
+    }];
+  }
+
+  // =========================================================================
+  // 3. INTERACTIVE 8-STEP ONE-QUESTION-AT-A-TIME ONBOARDING SURVEY
+  // =========================================================================
+  const SURVEY_QUESTIONS = [
+    {
+      id: "displayName",
+      eyebrow: "Question 1 of 8 • Account Profile",
+      question: "What should we call you on your profile?",
+      hint: "Shown on your header and leaderboard.",
+      type: "text",
+      placeholder: "Enter your display name",
+      options: ["Aayan", "Ayn"]
+    },
+    {
+      id: "age",
+      eyebrow: "Question 2 of 8 • Account Profile",
+      question: "What is your age?",
+      hint: "Used to calibrate growth and recovery guidance.",
+      type: "number",
+      min: 8,
+      max: 90,
+      placeholder: "Enter age in years",
+      options: [14, 15, 16, 17, 18]
+    },
+    {
+      id: "sex",
+      eyebrow: "Question 3 of 8 • Account Profile",
+      question: "Select your sex",
+      hint: "Used for baseline physiological reference.",
+      type: "choice",
+      options: ["Male", "Female", "Other"]
+    },
+    {
+      id: "heightCm",
+      eyebrow: "Question 4 of 8 • Body Metrics",
+      question: "What is your height in cm?",
+      hint: "Enter your height or pick a quick preset.",
+      type: "number",
+      min: 90,
+      max: 240,
+      step: 0.5,
+      placeholder: "Height in cm",
+      options: [160, 165, 170, 173, 178]
+    },
+    {
+      id: "weightKg",
+      eyebrow: "Question 5 of 8 • Body Metrics",
+      question: "What is your current weight in kg?",
+      hint: "Sets your 1.6–2.0 g/kg daily protein range.",
+      type: "number",
+      min: 20,
+      max: 250,
+      step: 0.1,
+      placeholder: "Weight in kg",
+      options: [48, 52, 55, 60, 65]
+    },
+    {
+      id: "goalMode",
+      eyebrow: "Question 6 of 8 • Routine Goal",
+      question: "What is your primary goal mode?",
+      hint: "Shapes your daily calorie and surplus guidance.",
+      type: "choice",
+      options: [
+        { value: "lean_gain", label: "Lean Gain (+0.25–0.5 kg/wk)" },
+        { value: "maintenance", label: "Maintenance" },
+        { value: "recomp_cut", label: "Recomp / Cut" }
+      ]
+    },
+    {
+      id: "locationClimate",
+      eyebrow: "Question 7 of 8 • Environment",
+      question: "Where are you based & what is the climate?",
+      hint: "Adjusts cold-air skin barrier, hydration & training notes.",
+      type: "location_climate",
+      presets: [
+        { location: "Srinagar", climate: "Winter", label: "Srinagar • Winter" },
+        { location: "Srinagar", climate: "Spring / Summer", label: "Srinagar • Spring/Summer" },
+        { location: "Jammu", climate: "Mild / Winter", label: "Jammu • Mild/Winter" }
+      ]
+    },
+    {
+      id: "hairSetup",
+      eyebrow: "Question 8 of 8 • Hair Grow-Out",
+      question: "Set your hair grow-out timeline & texture",
+      hint: "Sides stay on a low taper fade while top grows out.",
+      type: "hair_setup",
+      weekOptions: [8, 12, 16, 24],
+      textureOptions: ["Straight", "Wavy", "Curly"]
+    }
+  ];
+
+  window.selectSurveyOption = function(field, val) {
+    const acc = getActiveAccount();
+    if (!acc) return;
+    if (field === "displayName") acc.profile.displayName = String(val);
+    else if (field === "age") acc.profile.age = Number(val);
+    else if (field === "sex") acc.profile.sex = String(val);
+    else if (field === "heightCm") acc.profile.heightCm = Number(val);
+    else if (field === "weightKg") acc.profile.weightKg = Number(val);
+    else if (field === "goalMode") acc.profile.goalMode = String(val);
+    else if (field === "hairWeeks") acc.hair.goalWeeks = Number(val);
+    else if (field === "hairTexture") acc.hair.texture = String(val);
+    saveVaultLocal();
+    renderCurrentTab();
+  };
+
+  window.selectSurveyLocationPreset = function(loc, clim) {
+    const acc = getActiveAccount();
+    if (!acc) return;
+    acc.profile.location = loc;
+    acc.profile.climate = clim;
+    saveVaultLocal();
+    renderCurrentTab();
+  };
+
+  window.surveyBack = function() {
+    if (surveyStepIndex > 0) {
+      surveyStepIndex -= 1;
+      renderCurrentTab();
+    }
+  };
+
+  window.surveyNext = function() {
+    const acc = getActiveAccount();
+    if (!acc) return;
+    const q = SURVEY_QUESTIONS[surveyStepIndex];
+    const errEl = document.getElementById("surveyErrorMsg");
+    const showErr = msg => { if (errEl) { errEl.style.display = "block"; errEl.textContent = msg; } };
+    if (errEl) errEl.style.display = "none";
+
+    if (q.id === "displayName") {
+      const val = (document.getElementById("surveyTextVal")?.value ?? acc.profile.displayName ?? "").trim();
+      if (!val) return showErr("Please enter your name or pick an option.");
+      acc.profile.displayName = val.slice(0, 40);
+    } else if (q.id === "age") {
+      const raw = document.getElementById("surveyNumVal")?.value;
+      const num = raw !== "" && raw !== undefined ? Number(raw) : Number(acc.profile.age);
+      if (!Number.isFinite(num) || num < 8 || num > 90) return showErr("Enter a valid age (8–90).");
+      acc.profile.age = Math.round(num);
+    } else if (q.id === "sex") {
+      if (!acc.profile.sex) return showErr("Select an option to continue.");
+    } else if (q.id === "heightCm") {
+      const raw = document.getElementById("surveyNumVal")?.value;
+      const num = raw !== "" && raw !== undefined ? Number(raw) : Number(acc.profile.heightCm);
+      if (!Number.isFinite(num) || num < 90 || num > 240) return showErr("Enter a valid height in cm (90–240).");
+      acc.profile.heightCm = Number(num.toFixed(1));
+    } else if (q.id === "weightKg") {
+      const raw = document.getElementById("surveyNumVal")?.value;
+      const num = raw !== "" && raw !== undefined ? Number(raw) : Number(acc.profile.weightKg);
+      if (!Number.isFinite(num) || num < 20 || num > 250) return showErr("Enter a valid weight in kg (20–250).");
+      acc.profile.weightKg = Number(num.toFixed(1));
+    } else if (q.id === "goalMode") {
+      if (!acc.profile.goalMode) acc.profile.goalMode = "lean_gain";
+    } else if (q.id === "locationClimate") {
+      const locVal = (document.getElementById("surveyLocInput")?.value ?? acc.profile.location ?? "").trim();
+      const climVal = (document.getElementById("surveyClimInput")?.value ?? acc.profile.climate ?? "").trim();
+      if (!locVal) return showErr("Enter your city/location.");
+      acc.profile.location = locVal.slice(0, 60);
+      acc.profile.climate = climVal.slice(0, 50);
+    } else if (q.id === "hairSetup") {
+      const wVal = Number(document.getElementById("surveyHairWeeksInput")?.value) || acc.hair.goalWeeks || 12;
+      const tVal = document.getElementById("surveyHairTexSelect")?.value || acc.hair.texture || "Wavy";
+      acc.hair.goalWeeks = Math.max(1, Math.min(104, Math.round(wVal)));
+      acc.hair.texture = tVal;
+    }
+
+    saveVaultLocal();
+
+    if (surveyStepIndex < SURVEY_QUESTIONS.length - 1) {
+      surveyStepIndex += 1;
+      renderCurrentTab();
+    } else {
+      acc.surveyCompleted = true;
+      applySurveyIntegrationToAccount(acc);
+      persistAndSync(true);
+      updateGlobalHeader();
+      renderCurrentTab();
+      showToast("Your workspace is personalized!");
+    }
+  };
+
+  function renderOnboardingSurveyScreen() {
+    const acc = getActiveAccount();
+    const q = SURVEY_QUESTIONS[surveyStepIndex] || SURVEY_QUESTIONS[0];
+    const pct = Math.round(((surveyStepIndex + 1) / SURVEY_QUESTIONS.length) * 100);
+
+    let bodyHtml = "";
+    if (q.type === "text") {
+      const curVal = acc.profile.displayName || "";
+      bodyHtml = `
+        <div class="pill-wrap">
+          ${q.options.map(opt => `<button type="button" class="pill ${curVal === opt ? 'active' : ''}" onclick="selectSurveyOption('displayName', '${opt}')">${opt}</button>`).join("")}
+        </div>
+        <input id="surveyTextVal" type="text" class="ios-input" value="${escapeHtml(curVal)}" placeholder="${q.placeholder}" onkeydown="if(event.key==='Enter') surveyNext()" />
+      `;
+    } else if (q.type === "number") {
+      const curVal = acc.profile[q.id] ?? "";
+      bodyHtml = `
+        <div class="pill-wrap">
+          ${q.options.map(opt => `<button type="button" class="pill ${Number(curVal) === Number(opt) ? 'active' : ''}" onclick="selectSurveyOption('${q.id}', ${opt})">${opt}${q.id === 'heightCm' ? ' cm' : q.id === 'weightKg' ? ' kg' : ' yrs'}</button>`).join("")}
+        </div>
+        <input id="surveyNumVal" type="number" min="${q.min}" max="${q.max}" step="${q.step || 1}" class="ios-input" value="${curVal}" placeholder="${q.placeholder}" onkeydown="if(event.key==='Enter') surveyNext()" />
+      `;
+    } else if (q.type === "choice") {
+      const curVal = acc.profile[q.id] || "";
+      bodyHtml = q.options.map(opt => {
+        const val = typeof opt === "object" ? opt.value : opt;
+        const lbl = typeof opt === "object" ? opt.label : opt;
+        const active = curVal === val;
+        return `<button type="button" class="survey-option ${active ? 'selected' : ''}" onclick="selectSurveyOption('${q.id}', '${val}')"><span>${escapeHtml(lbl)}</span><span>${active ? '✓' : ''}</span></button>`;
+      }).join("");
+    } else if (q.type === "location_climate") {
+      const curLoc = acc.profile.location || "";
+      const curClim = acc.profile.climate || "";
+      bodyHtml = `
+        <div class="pill-wrap">
+          ${q.presets.map(pr => `<button type="button" class="pill ${curLoc === pr.location && curClim === pr.climate ? 'active' : ''}" onclick="selectSurveyLocationPreset('${pr.location}', '${pr.climate}')">${pr.label}</button>`).join("")}
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="surveyLocInput">City / Location</label>
+            <input id="surveyLocInput" type="text" class="ios-input" value="${escapeHtml(curLoc)}" placeholder="City" />
+          </div>
+          <div>
+            <label class="field-label" for="surveyClimInput">Season / Climate</label>
+            <input id="surveyClimInput" type="text" class="ios-input" value="${escapeHtml(curClim)}" placeholder="Season / Climate" />
+          </div>
+        </div>
+      `;
+    } else if (q.type === "hair_setup") {
+      const curWeeks = acc.hair.goalWeeks || 12;
+      const curTex = acc.hair.texture || "Wavy";
+      bodyHtml = `
+        <div class="pill-wrap">
+          ${q.weekOptions.map(w => `<button type="button" class="pill ${curWeeks === w ? 'active' : ''}" onclick="selectSurveyOption('hairWeeks', ${w})">${w} Weeks</button>`).join("")}
+        </div>
+        <div class="pill-wrap">
+          ${q.textureOptions.map(t => `<button type="button" class="pill ${curTex === t ? 'active' : ''}" onclick="selectSurveyOption('hairTexture', '${t}')">${t}</button>`).join("")}
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="surveyHairWeeksInput">Goal Weeks</label>
+            <input id="surveyHairWeeksInput" type="number" min="1" max="104" class="ios-input" value="${curWeeks}" />
+          </div>
+          <div>
+            <label class="field-label" for="surveyHairTexSelect">Hair Texture</label>
+            <select id="surveyHairTexSelect" class="ios-select">
+              ${q.textureOptions.map(t => `<option value="${t}" ${curTex === t ? 'selected' : ''}>${t}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <section class="card hero-card" style="margin-top:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="eyebrow" style="margin:0;">${q.eyebrow}</span>
+          <span style="font-size:0.72rem;font-weight:700;color:var(--text-secondary);">${pct}%</span>
+        </div>
+        <div class="progress-track" style="margin-bottom:14px;">
+          <div class="progress-fill" style="width:${pct}%;"></div>
+        </div>
+
+        <h2 class="card-title" style="font-size:1.18rem;margin-bottom:4px;">${q.question}</h2>
+        <p class="card-sub" style="margin-bottom:14px;">${q.hint}</p>
+
+        <div id="surveyErrorMsg" class="status-banner status-error" style="display:none;"></div>
+
+        <div style="margin-bottom:16px;">${bodyHtml}</div>
+
+        <div style="display:flex;gap:8px;">
+          ${surveyStepIndex > 0 ? `<button type="button" class="btn-secondary" style="flex:0.35;" onclick="surveyBack()">Back</button>` : ""}
+          <button type="button" class="btn-primary" style="flex:1;" onclick="surveyNext()">
+            ${surveyStepIndex === SURVEY_QUESTIONS.length - 1 ? "Finish & Build My App" : "Continue"}
+          </button>
+        </div>
+      </section>
+    `;
+  }
+
+  // =========================================================================
+  // 4. CLOUD FIRESTORE SYNC & AUTH LISTENER
+  // =========================================================================
+  function getCategoryProgress(cat, targetAcc) {
+    const acc = targetAcc || getActiveAccount();
+    const map = acc?.[cat]?.checks || {};
+    const keys = Object.keys(map);
+    if (!keys.length) return { done: 0, total: 0, pct: 0 };
+    const done = keys.filter(k => !!map[k]).length;
+    return { done, total: keys.length, pct: Math.round((done / keys.length) * 100) };
+  }
+
+  function getOverallAccountStats(targetAcc) {
+    const acc = targetAcc || getActiveAccount();
+    const cats = ["diet", "training", "debloat", "skin", "hair"];
+    let doneSum = 0, allSum = 0;
+    const byCat = {};
+    cats.forEach(c => {
+      const p = getCategoryProgress(c, acc);
+      byCat[c] = p; doneSum += p.done; allSum += p.total;
+    });
+    return { byCat, doneSum, allSum, overallPct: allSum ? Math.round((doneSum / allSum) * 100) : 0 };
+  }
+
+  function computeLeaderboardScore(acc) {
+    const metrics = computeAccountMetrics(acc);
+    const overall = getOverallAccountStats(acc);
+    const protein = Number(acc.diet?.protein) || 0;
+    const proteinRatio = Math.min(1, protein / Math.max(1, metrics.proteinMin));
+    const streak = Math.max(1, Number(acc.streak) || 1);
+    const streakPts = Math.min(20, streak * 3);
+    const weighPts = Math.min(10, (acc.diet?.weights?.length || 0) * 2.5);
+    const goalWeeks = Math.max(1, Number(acc.hair?.goalWeeks) || 12);
+    const curWeek = Math.max(1, Math.min(goalWeeks, Number(acc.hair?.week) || 1));
+    const hairPct = Math.round((curWeek / goalWeeks) * 100);
+    const score = Math.min(100, Math.round((overall.overallPct / 100) * 40) + Math.round(proteinRatio * 20) + streakPts + weighPts + Math.round((hairPct / 100) * 10));
+
+    return {
+      uid: acc.uid,
+      displayName: acc.profile.displayName || (acc.email ? acc.email.split("@")[0] : "Member"),
+      statsLine: `${acc.profile.age || ""} • ${acc.profile.heightCm || ""} cm • ${acc.profile.weightKg || ""} kg`,
+      climate: formatLocationClimate(acc.profile),
+      overallPct: overall.overallPct,
+      doneSum: overall.doneSum,
+      allSum: overall.allSum,
+      protein,
+      proteinMin: metrics.proteinMin,
+      streak,
+      hairPct,
+      hairText: `Wk ${curWeek}/${goalWeeks}`,
+      score
+    };
+  }
+
+  let cloudSyncTimer = null;
+  function persistAndSync(immediate = false) {
+    if (!isAuthenticated()) return;
+    saveVaultLocal();
+    if (!fbDb) return;
+    clearTimeout(cloudSyncTimer);
+    if (immediate) syncAccountToFirestore().catch(() => {});
+    else cloudSyncTimer = setTimeout(() => syncAccountToFirestore().catch(() => {}), 450);
+  }
+
+  async function syncAccountToFirestore() {
+    if (!isAuthenticated() || !fbDb) return;
+    const acc = getActiveAccount();
+    const uid = currentFirebaseUser.uid;
+    const lb = computeLeaderboardScore(acc);
+
+    const cloudProfile = {
+      displayName: acc.profile.displayName,
+      age: acc.profile.age,
+      sex: acc.profile.sex,
+      heightCm: acc.profile.heightCm,
+      weightKg: acc.profile.weightKg,
+      location: acc.profile.location,
+      climate: acc.profile.climate,
+      goalMode: acc.profile.goalMode
+    };
+
+    const userRef = fbDb.collection("users").doc(uid);
+    await userRef.set({
+      email: currentFirebaseUser.email || acc.email || "",
+      surveyCompleted: Boolean(acc.surveyCompleted),
+      profile: cloudProfile,
+      streak: acc.streak,
+      lastStreakCompletedDate: acc.lastStreakCompletedDate || "",
+      weights: acc.diet.weights || [],
+      trainingMode: acc.training.mode,
+      trainingRhythm: acc.training.rhythm,
+      trainingLogs: acc.training.logs,
+      skinDryAlert: acc.skin.dryAlert,
+      skinCleanserMode: acc.skin.cleanserMode,
+      hair: { week: acc.hair.week, goalWeeks: acc.hair.goalWeeks, targetStyle: acc.hair.targetStyle, texture: acc.hair.texture, dryScalpAlert: acc.hair.dryScalpAlert, lastFadeDate: acc.hair.lastFadeDate, weeksSinceFade: acc.hair.weeksSinceFade },
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+
+    await userRef.collection("dailyLogs").doc(acc.lastDate || getTodayKey()).set({
+      date: acc.lastDate || getTodayKey(),
+      protein: acc.diet.protein || 0,
+      calories: acc.diet.calories || 0,
+      meals: (acc.diet.meals || []).map(m => ({ id: m.id, name: m.name, protein: m.protein, calories: m.calories, mult: m.mult || 1 })),
+      dietChecks: acc.diet.checks,
+      syncedChecks: acc.diet.syncedChecks,
+      trainingChecks: acc.training.checks,
+      debloatChecks: acc.debloat.checks,
+      skinChecks: acc.skin.checks,
+      hairChecks: acc.hair.checks,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+
+    await fbDb.collection("leaderboard").doc(uid).set({
+      ...lb,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+  }
+
+  window.syncAccountToFirestore = syncAccountToFirestore;
+
+  async function hydrateAccountFromFirestore(user) {
+    const uid = user.uid;
+    let acc = normalizeAccount(vault.accounts[uid] || null, uid, user.email || "");
+    if (fbDb) {
+      try {
+        const userSnap = await fbDb.collection("users").doc(uid).get();
+        if (userSnap.exists) {
+          const d = userSnap.data() || {};
+          if (typeof d.surveyCompleted === "boolean") acc.surveyCompleted = d.surveyCompleted;
+          if (d.profile) acc.profile = { ...acc.profile, ...d.profile };
+          if (typeof d.streak === "number") acc.streak = Math.max(1, d.streak);
+          if (d.lastStreakCompletedDate) acc.lastStreakCompletedDate = d.lastStreakCompletedDate;
+          if (Array.isArray(d.weights) && d.weights.length) acc.diet.weights = d.weights;
+          if (d.trainingMode) acc.training.mode = d.trainingMode;
+          if (Array.isArray(d.trainingRhythm) && d.trainingRhythm.length === 7) acc.training.rhythm = d.trainingRhythm;
+          if (Array.isArray(d.trainingLogs)) acc.training.logs = d.trainingLogs;
+          if (typeof d.skinDryAlert === "boolean") acc.skin.dryAlert = d.skinDryAlert;
+          if (d.skinCleanserMode) acc.skin.cleanserMode = d.skinCleanserMode;
+          if (d.hair) acc.hair = { ...acc.hair, ...d.hair };
+        }
+        const daySnap = await fbDb.collection("users").doc(uid).collection("dailyLogs").doc(getTodayKey()).get();
+        if (daySnap.exists) {
+          const day = daySnap.data() || {};
+          acc.lastDate = getTodayKey();
+          if (typeof day.protein === "number") acc.diet.protein = day.protein;
+          if (typeof day.calories === "number") acc.diet.calories = day.calories;
+          if (Array.isArray(day.meals)) acc.diet.meals = day.meals;
+          if (day.dietChecks) acc.diet.checks = { ...acc.diet.checks, ...day.dietChecks };
+          if (day.syncedChecks) acc.diet.syncedChecks = { ...acc.diet.syncedChecks, ...day.syncedChecks };
+          if (day.trainingChecks) acc.training.checks = { ...acc.training.checks, ...day.trainingChecks };
+          if (day.debloatChecks) acc.debloat.checks = { ...acc.debloat.checks, ...day.debloatChecks };
+          if (day.skinChecks) acc.skin.checks = { ...acc.skin.checks, ...day.skinChecks };
+          if (day.hairChecks) acc.hair.checks = { ...acc.hair.checks, ...day.hairChecks };
+        }
+      } catch (_) {}
+    }
+    surveyStepIndex = 0;
+    vault.accounts[uid] = acc;
+    saveVaultLocal();
+    await syncAccountToFirestore().catch(() => {});
+  }
+
+  function startCloudLeaderboardListener() {
+    if (unsubCloudLeaderboard) { unsubCloudLeaderboard(); unsubCloudLeaderboard = null; }
+    if (!isAuthenticated() || !fbDb) { cloudLeaderboardRows = []; return; }
+    unsubCloudLeaderboard = fbDb.collection("leaderboard").orderBy("score", "desc").limit(25)
+      .onSnapshot(snap => {
+        cloudLeaderboardRows = snap.docs.map(doc => ({ uid: doc.id, ...doc.data() }));
+        if (isAuthenticated() && vault.activeTab === "progress") renderCurrentTab();
+      }, () => {});
+  }
+
+  if (fbAuth) {
+    fbAuth.onAuthStateChanged(async (user) => {
+      currentFirebaseUser = user && user.uid ? user : null;
+      if (isAuthenticated()) {
+        await hydrateAccountFromFirestore(currentFirebaseUser);
+        startCloudLeaderboardListener();
+      } else {
+        surveyStepIndex = 0;
+        startCloudLeaderboardListener();
+      }
+      refreshAccountModalUI();
+      updateGlobalHeader();
+      renderCurrentTab();
+    });
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = String(msg || "");
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 2000);
+  }
+  window.showToast = showToast;
+
+  function setModalBanner(msg, isError) {
+    const el = document.getElementById("modalFeedbackBanner");
+    if (!el) return;
+    if (!msg) { el.style.display = "none"; return; }
+    el.style.display = "block";
+    el.className = `status-banner ${isError ? "status-error" : "status-ok"}`;
+    el.textContent = String(msg);
+  }
+
+  const escapeHtml = str => String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  window.triggerFileInput = id => { const el = document.getElementById(id); if (el) el.click(); };
+
+  function applyUiScale(scale) {
+    const valid = [0.9, 1, 1.1].includes(Number(scale)) ? Number(scale) : 1;
+    vault.uiScale = valid;
+    document.documentElement.style.setProperty("--ui-scale", String(valid));
+    document.querySelectorAll(".scale-btn").forEach(btn => btn.classList.toggle("active", Number(btn.dataset.scale) === valid));
+  }
+
+  window.setUiScale = scale => { applyUiScale(scale); if (isAuthenticated()) saveVaultLocal(); showToast(`Scale ${Math.round(scale * 100)}%`); };
+
+  function updateGlobalHeader() {
+    const signedIn = isAuthenticated();
+    const acc = signedIn ? getActiveAccount() : null;
+    const unlocked = Boolean(signedIn && acc && acc.surveyCompleted);
+
+    const chip = document.getElementById("headerAccountChip");
+    const sub = document.getElementById("headerSubStats");
+    const aiBtn = document.getElementById("headerAiBtn");
+    const ringWrap = document.getElementById("headerRingWrap");
+    const bottomBar = document.getElementById("bottomTabBar");
+
+    if (!signedIn) {
+      document.body.setAttribute("data-theme", "diet");
+      if (chip) chip.textContent = "🔒 Locked";
+      if (sub) sub.textContent = "Sign in to begin";
+      if (aiBtn) aiBtn.style.display = "none";
+      if (ringWrap) ringWrap.style.display = "none";
+      if (bottomBar) bottomBar.style.display = "none";
+      return;
+    }
+
+    if (!unlocked) {
+      if (chip) chip.textContent = "Setup Survey";
+      if (sub) sub.textContent = "Answer 8 quick questions to unlock";
+      if (aiBtn) aiBtn.style.display = "none";
+      if (ringWrap) ringWrap.style.display = "none";
+      if (bottomBar) bottomBar.style.display = "none";
+      return;
+    }
+
+    const p = acc.profile;
+    const sexChar = p.sex === "Male" ? "M" : p.sex === "Female" ? "F" : "X";
+    if (chip) chip.textContent = p.displayName || "Member";
+    if (sub) sub.textContent = `${p.age}${sexChar} • ${p.heightCm} cm • ${p.weightKg} kg • ${formatLocationClimate(p)}`;
+    if (aiBtn) aiBtn.style.display = "inline-flex";
+    if (ringWrap) ringWrap.style.display = "flex";
+    if (bottomBar) bottomBar.style.display = "grid";
+
+    const stats = getOverallAccountStats(acc);
+    ["diet", "training", "debloat", "skin", "hair"].forEach(c => {
+      const badge = document.getElementById(`badge-${c}`);
+      if (badge) badge.textContent = `${stats.byCat[c].pct}%`;
+    });
+    const progBadge = document.getElementById("badge-progress");
+    if (progBadge) progBadge.textContent = `${stats.overallPct}%`;
+
+    const circ = 91.1;
+    const ring = document.getElementById("overallRing");
+    const pctText = document.getElementById("overallPctText");
+    if (ring) ring.style.strokeDashoffset = (circ - (stats.overallPct / 100) * circ).toFixed(1);
+    if (pctText) pctText.textContent = `${stats.overallPct}%`;
+
+    const today = getTodayKey();
+    if (stats.overallPct >= 60 && acc.lastStreakCompletedDate !== today) {
+      acc.streak = (acc.streak || 1) + (acc.lastStreakCompletedDate ? 1 : 0);
+      acc.lastStreakCompletedDate = today;
+      persistAndSync(false);
+    }
+
+    const streakEl = document.getElementById("streakPill");
+    if (streakEl) streakEl.textContent = `🔥 ${acc.streak || 1}d`;
+
+    const statusLabel = document.getElementById("aiEngineStatusLabel");
+    if (statusLabel) statusLabel.textContent = vault.apiKey ? "Gemini 2.5 Flash Active" : "Smart Local Specialist";
+  }
+
+  window.switchTab = function(tabName) {
+    const acc = getActiveAccount();
+    if (!isAuthenticated() || !acc?.surveyCompleted) return showToast("Complete sign-in & survey first");
+    const valid = ["diet", "training", "debloat", "skin", "hair", "progress"];
+    vault.activeTab = valid.includes(tabName) ? tabName : "diet";
+    document.body.setAttribute("data-theme", vault.activeTab);
+    saveVaultLocal();
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === vault.activeTab));
+    renderCurrentTab();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // =========================================================================
+  // 5. GOOGLE + EMAIL/PASSWORD SIGN-IN GATE
+  // =========================================================================
+  window.setAuthScreenMode = mode => { authScreenMode = mode === "create" ? "create" : "signin"; renderCurrentTab(); };
+
+  function setGateError(msg) {
+    const el = document.getElementById("gateErrorBox");
+    if (!el) return;
+    el.style.display = msg ? "block" : "none";
+    el.textContent = String(msg || "");
+  }
+
+  window.signInWithGoogle = async function() {
+    if (!fbAuth || !window.firebase?.auth?.GoogleAuthProvider) {
+      return setGateError("Google sign-in requires Firebase Auth in a live browser.");
+    }
+    try {
+      setGateError("");
+      setModalBanner("", false);
+      const provider = new firebase.auth.GoogleAuthProvider();
+      await fbAuth.signInWithPopup(provider);
+      closeAccountModal();
+    } catch (err) {
+      const msg = err?.message || "Google sign-in failed.";
+      setGateError(msg);
+      setModalBanner(msg, true);
+    }
+  };
+
+  window.submitGateSignIn = async function() {
+    if (!fbAuth) return setGateError("Firebase Auth unavailable.");
+    const email = (document.getElementById("gateSignInEmail")?.value || "").trim();
+    const pw = document.getElementById("gateSignInPw")?.value || "";
+    if (!email || !pw) return setGateError("Enter your email and password.");
+    try {
+      setGateError("");
+      await fbAuth.signInWithEmailAndPassword(email, pw);
+    } catch (err) {
+      setGateError(err?.message || "Sign-in failed.");
+    }
+  };
+
+  window.submitGateCreateAccount = async function() {
+    if (!fbAuth) return setGateError("Firebase Auth unavailable.");
+    const email = (document.getElementById("gateCreateEmail")?.value || "").trim();
+    const pw = document.getElementById("gateCreatePw")?.value || "";
+    if (!email || pw.length < 6) return setGateError("Enter a valid email and a password of at least 6 characters.");
+    try {
+      setGateError("");
+      const cred = await fbAuth.createUserWithEmailAndPassword(email, pw);
+      if (cred.user?.uid) {
+        vault.accounts[cred.user.uid] = createBlankAccountRecord(cred.user.uid, email, "");
+        saveVaultLocal();
+      }
+    } catch (err) {
+      setGateError(err?.message || "Account creation failed.");
+    }
+  };
+
+  function renderSignInGateScreen() {
+    return `
+      <section class="card hero-card" style="margin-top:14px;">
+        <span class="eyebrow">Project OS</span>
+        <h2 class="card-title" style="font-size:1.25rem;">${authScreenMode === "create" ? "Create your account" : "Sign in to continue"}</h2>
+        <p class="card-sub" style="margin-bottom:14px;">After signing in, you'll answer 8 quick questions to personalize your workspace.</p>
+
+        <button type="button" class="btn-google" onclick="signInWithGoogle()">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.48z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.1C3.23 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.26A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.26 5.38l4.02-3.1z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.23 2.7 1.26 6.62l4.02 3.1c.95-2.85 3.6-4.97 6.72-4.97z"/></svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <div class="or-divider">OR</div>
+
+        <div id="gateErrorBox" class="status-banner status-error" style="display:none;"></div>
+
+        ${authScreenMode === "signin" ? `
+          <div style="margin-bottom:8px;">
+            <label class="field-label" for="gateSignInEmail">Email</label>
+            <input id="gateSignInEmail" type="email" class="ios-input" placeholder="Enter your email" autocomplete="email" />
+          </div>
+          <div style="margin-bottom:12px;">
+            <label class="field-label" for="gateSignInPw">Password</label>
+            <input id="gateSignInPw" type="password" class="ios-input" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter') submitGateSignIn()" />
+          </div>
+          <button type="button" class="btn-primary" style="width:100%;" onclick="submitGateSignIn()">Continue with Email</button>
+          <div style="text-align:center;margin-top:12px;font-size:0.78rem;color:var(--text-secondary);">
+            Don't have an account? <button type="button" style="background:none;color:var(--accent);font-weight:700;padding:0;" onclick="setAuthScreenMode('create')">Create Account</button>
+          </div>
+        ` : `
+          <div style="margin-bottom:8px;">
+            <label class="field-label" for="gateCreateEmail">Email</label>
+            <input id="gateCreateEmail" type="email" class="ios-input" placeholder="Enter your email" autocomplete="email" />
+          </div>
+          <div style="margin-bottom:12px;">
+            <label class="field-label" for="gateCreatePw">Password (6+ chars, unique to this app)</label>
+            <input id="gateCreatePw" type="password" class="ios-input" placeholder="At least 6 characters" autocomplete="new-password" onkeydown="if(event.key==='Enter') submitGateCreateAccount()" />
+          </div>
+          <button type="button" class="btn-primary" style="width:100%;" onclick="submitGateCreateAccount()">Create Account & Continue</button>
+          <div style="text-align:center;margin-top:12px;font-size:0.78rem;color:var(--text-secondary);">
+            Already have an account? <button type="button" style="background:none;color:var(--accent);font-weight:700;padding:0;" onclick="setAuthScreenMode('signin')">Sign In</button>
+          </div>
+        `}
+      </section>
+    `;
+  }
+
+  // =========================================================================
+  // 6. ACCOUNT MODAL MANAGEMENT & JSON BACKUP
+  // =========================================================================
+  function renderEditPhotoPreviews() {
+    const fBox = document.getElementById("editFacePreview");
+    const pBox = document.getElementById("editPhysiquePreview");
+    const pill = document.getElementById("editVisionOptInPill");
+    if (fBox) fBox.innerHTML = editPhotoDraft.face ? `<img src="${escapeHtml(editPhotoDraft.face)}" alt="Face" />` : `<span>Device-Only</span>`;
+    if (pBox) pBox.innerHTML = editPhotoDraft.physique ? `<img src="${escapeHtml(editPhotoDraft.physique)}" alt="Physique" />` : `<span>Device-Only</span>`;
+    if (pill) pill.classList.toggle("on", !!editPhotoDraft.optIn);
+  }
+
+  function refreshAccountModalUI() {
+    const signed = isAuthenticated();
+    const acc = getActiveAccount();
+    const sessionBox = document.getElementById("activeSessionBox");
+    const signInPanel = document.getElementById("signInFormPanel");
+    const profilePanel = document.getElementById("signedInProfilePanel");
+
+    if (sessionBox) {
+      if (signed && acc) {
+        const m = computeAccountMetrics(acc);
+        sessionBox.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:0.86rem;font-weight:700;">${escapeHtml(acc.profile.displayName || acc.email)}</div>
+              <div style="font-size:0.73rem;color:var(--text-secondary);">${escapeHtml(acc.email)} ${acc.profile.weightKg ? `• BMI ${m.bmi}` : ""}</div>
+            </div>
+            <span class="chip-pill accent">${acc.surveyCompleted ? "Active" : "Survey"}</span>
+          </div>
+        `;
+      } else {
+        sessionBox.innerHTML = `<div style="font-size:0.82rem;color:var(--text-secondary);">Sign in with Google or Email to begin.</div>`;
+      }
+    }
+
+    if (signInPanel) signInPanel.style.display = signed ? "none" : "block";
+    if (profilePanel) profilePanel.style.display = signed ? "block" : "none";
+
+    if (signed && acc) {
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ""; };
+      setV("editDisplayName", acc.profile.displayName);
+      setV("editEmailDisplay", acc.email || currentFirebaseUser.email || "");
+      setV("editAge", acc.profile.age);
+      setV("editSex", acc.profile.sex || "Male");
+      setV("editGoal", acc.profile.goalMode || "lean_gain");
+      setV("editHeight", acc.profile.heightCm);
+      setV("editWeight", acc.profile.weightKg);
+      setV("editLocation", acc.profile.location);
+      setV("editClimate", acc.profile.climate);
+      editPhotoDraft = { face: acc.profile.facePhoto || "", physique: acc.profile.physiquePhoto || "", optIn: !!acc.profile.includePhotosInVision };
+      renderEditPhotoPreviews();
+    }
+    const keyInp = document.getElementById("geminiApiKeyInput");
+    if (keyInp) keyInp.value = vault.apiKey || "";
+    applyUiScale(vault.uiScale || 1);
+  }
+
+  window.setAccountModalSection = sec => {
+    currentModalSection = ["account", "create", "ai"].includes(sec) ? sec : "account";
+    ["account", "create", "ai"].forEach(k => {
+      document.getElementById(`modeBtn-${k}`)?.classList.toggle("active", k === currentModalSection);
+      const p = document.getElementById(`modalSection-${k}`);
+      if (p) p.style.display = k === currentModalSection ? "block" : "none";
+    });
+    setModalBanner("", false);
+    refreshAccountModalUI();
+  };
+
+  window.openAccountModal = sec => { setModalBanner("", false); setAccountModalSection(sec || "account"); document.getElementById("accountModal")?.classList.add("open"); };
+  window.closeAccountModal = () => { document.getElementById("accountModal")?.classList.remove("open"); setModalBanner("", false); };
+
+  window.submitAccountLogin = async function() {
+    const email = (document.getElementById("loginEmailInput")?.value || "").trim();
+    const pw = document.getElementById("loginPasswordInput")?.value || "";
+    if (!email || !pw) return setModalBanner("Enter email and password.", true);
+    try { await fbAuth.signInWithEmailAndPassword(email, pw); closeAccountModal(); }
+    catch (err) { setModalBanner(err?.message || "Sign-in failed.", true); }
+  };
+
+  window.signOutCurrentAccount = async function() { await fbAuth.signOut(); closeAccountModal(); showToast("Signed out"); };
+
+  window.reopenOnboardingSurvey = function() {
+    const acc = getActiveAccount();
+    if (!acc) return;
+    acc.surveyCompleted = false;
+    surveyStepIndex = 0;
+    saveVaultLocal();
+    closeAccountModal();
+    updateGlobalHeader();
+    renderCurrentTab();
+  };
+
+  window.createNewVaultAccount = async function() {
+    const email = (document.getElementById("newAccEmail")?.value || "").trim();
+    const pw = document.getElementById("newAccPassword")?.value || "";
+    if (!email || pw.length < 6) return setModalBanner("Enter valid email and 6+ char password.", true);
+    try {
+      const cred = await fbAuth.createUserWithEmailAndPassword(email, pw);
+      if (cred.user?.uid) {
+        vault.accounts[cred.user.uid] = createBlankAccountRecord(cred.user.uid, email, "");
+        saveVaultLocal();
+      }
+      surveyStepIndex = 0;
+      closeAccountModal();
+    } catch (err) { setModalBanner(err?.message || "Failed.", true); }
+  };
+
+  window.handleAccountPhotoUpload = async function(slot, event) {
+    const file = event?.target?.files?.[0];
+    if (!file) return;
+    try { editPhotoDraft[slot] = await compressImageFile(file, 160, 0.55); renderEditPhotoPreviews(); } catch (_) {}
+  };
+  window.clearAccountPhoto = slot => { editPhotoDraft[slot] = ""; renderEditPhotoPreviews(); };
+  window.toggleEditVisionOptIn = () => { editPhotoDraft.optIn = !editPhotoDraft.optIn; renderEditPhotoPreviews(); };
+
+  window.saveSignedInProfile = function() {
+    const acc = getActiveAccount();
+    if (!acc) return;
+    acc.profile = {
+      ...acc.profile,
+      displayName: (document.getElementById("editDisplayName")?.value || "").trim().slice(0, 40),
+      age: Number(document.getElementById("editAge")?.value) || null,
+      sex: document.getElementById("editSex")?.value || "Male",
+      goalMode: document.getElementById("editGoal")?.value || "lean_gain",
+      heightCm: Number(document.getElementById("editHeight")?.value) || null,
+      weightKg: Number(document.getElementById("editWeight")?.value) || null,
+      location: (document.getElementById("editLocation")?.value || "").trim().slice(0, 60),
+      climate: (document.getElementById("editClimate")?.value || "").trim().slice(0, 50),
+      facePhoto: editPhotoDraft.face || "",
+      physiquePhoto: editPhotoDraft.physique || "",
+      includePhotosInVision: !!editPhotoDraft.optIn
+    };
+    acc.surveyCompleted = true;
+    applySurveyIntegrationToAccount(acc);
+    persistAndSync(true);
+    setModalBanner("Profile saved & synced.", false);
+    refreshAccountModalUI(); updateGlobalHeader(); renderCurrentTab();
+  };
+
+  window.exportVaultJson = function() {
+    if (!isAuthenticated()) return;
+    const blob = new Blob([JSON.stringify(vault, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `project-os-backup-${getTodayKey()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Backup exported");
+  };
+
+  window.importVaultJson = function(event) {
+    const file = event?.target?.files?.[0];
+    if (!file || !isAuthenticated()) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const parsed = safeJsonParse(String(ev.target?.result || ""), null);
+      if (!parsed || typeof parsed !== "object") return setModalBanner("Invalid backup JSON.", true);
+      const uid = currentFirebaseUser.uid;
+      const incoming = parsed.accounts?.[uid] || Object.values(parsed.accounts || {})[0];
+      if (incoming) {
+        vault.accounts[uid] = normalizeAccount(incoming, uid, currentFirebaseUser.email || "");
+        persistAndSync(true);
+        refreshAccountModalUI(); updateGlobalHeader(); renderCurrentTab();
+        setModalBanner("Backup restored & synced.", false);
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  window.resetSignedInProgress = function() {
+    const acc = getActiveAccount();
+    if (!acc || !window.confirm("Reset today's progress?")) return;
+    acc.diet.protein = 0; acc.diet.calories = 0; acc.diet.proteinHistory = []; acc.diet.meals = []; acc.diet.syncedChecks = {};
+    ["diet", "training", "debloat", "skin", "hair"].forEach(cat => Object.keys(acc[cat].checks).forEach(k => { acc[cat].checks[k] = false; }));
+    persistAndSync(true);
+    refreshAccountModalUI(); updateGlobalHeader(); renderCurrentTab();
+    showToast("Today's progress reset");
+  };
+
+  window.saveGeminiApiKey = () => { vault.apiKey = (document.getElementById("geminiApiKeyInput")?.value || "").trim(); saveVaultLocal(); updateGlobalHeader(); setModalBanner("API key saved.", false); };
+  window.clearGeminiApiKey = () => { vault.apiKey = ""; const el = document.getElementById("geminiApiKeyInput"); if (el) el.value = ""; saveVaultLocal(); updateGlobalHeader(); setModalBanner("Offline mode active.", false); };
+
+  window.toggleCheck = (cat, key) => {
+    const acc = getActiveAccount();
+    if (!acc?.[cat]?.checks) return;
+    acc[cat].checks[key] = !acc[cat].checks[key];
+    persistAndSync(false);
+    renderCurrentTab();
+  };
+
+  window.toggleAiDrawer = cat => {
+    const acc = getActiveAccount();
+    if (!acc) return;
+    acc.aiOpen[cat] = !acc.aiOpen[cat];
+    saveVaultLocal();
+    renderCurrentTab();
+  };
+
+  // =========================================================================
+  // 7. CATEGORY 1: DIET & WINTER BONE GROWTH
+  // =========================================================================
+  const DIET_ITEMS = [
+    { key: "d_bfast", group: "meals", title: "Breakfast (~20–30g protein)", desc: "Eggs or paneer/curd + roti/paratha/oats + nuts/fruit (or milk + banana first if appetite is low)." },
+    { key: "d_lunch", group: "meals", title: "Balanced Lunch (~20–30g protein)", desc: "Rice/rotis + dal/rajma/chana/lobia or chicken/fish/mutton + curd & veg." },
+    { key: "d_snack", group: "meals", title: "Evening / Post-Workout Snack", desc: "Milk or curd with banana/dates/peanut butter, or roasted chana." },
+    { key: "d_dinner", group: "meals", title: "Dinner (~20–30g protein)", desc: "Rotis/rice + paneer, legumes, egg curry, or meat/fish + veg." },
+    { key: "d_calcium", group: "bone", title: "Calcium & Bone-Support Foods", desc: "Milk, curd/dahi, paneer, cheese, til/sesame, or greens." },
+    { key: "d_water", group: "bone", title: "Steady Winter Hydration", desc: "Sip water consistently throughout the day even when cold." },
+    { key: "d_vitd", group: "bone", title: "Winter Vitamin D & Eggs/Dairy", desc: "Keep eggs & dairy steady; ask a doctor about Vitamin D if unusually fatigued." },
+    { key: "d_upgrade", group: "upgrade", title: "Smart Plate Upgrade (+150–200 kcal)", desc: "Add peanut butter, extra roti/rice scoop, milk, or nuts." }
+  ];
+
+  window.addProtein = (grams, label) => {
+    const acc = getActiveAccount();
+    acc.diet.protein += Number(grams) || 0;
+    acc.diet.proteinHistory.push({ label, grams: Number(grams) });
+    persistAndSync(false); renderCurrentTab(); showToast(`+${grams}g ${label}`);
+  };
+  window.undoProtein = () => {
+    const acc = getActiveAccount();
+    const last = acc.diet.proteinHistory.pop();
+    if (!last) return;
+    acc.diet.protein = Math.max(0, acc.diet.protein - last.grams);
+    persistAndSync(false); renderCurrentTab();
+  };
+  window.resetProteinDay = () => {
+    const acc = getActiveAccount();
+    acc.diet.protein = 0; acc.diet.calories = 0; acc.diet.proteinHistory = []; acc.diet.meals = [];
+    persistAndSync(false); renderCurrentTab();
+  };
+  window.setDietFilter = f => { getActiveAccount().diet.filter = f; saveVaultLocal(); renderCurrentTab(); };
+  window.setBuilderMode = m => { getActiveAccount().diet.builderMode = m; saveVaultLocal(); renderCurrentTab(); };
+  window.toggleSyncedMealCheck = (key, grams) => {
+    const acc = getActiveAccount();
+    const checked = !!acc.diet.checks[key];
+    acc.diet.checks[key] = !checked;
+    if (!checked && !acc.diet.syncedChecks[key]) {
+      acc.diet.syncedChecks[key] = true; acc.diet.protein += grams; acc.diet.proteinHistory.push({ label: "Meal Sync", grams });
+    } else if (checked && acc.diet.syncedChecks[key]) {
+      acc.diet.syncedChecks[key] = false; acc.diet.protein = Math.max(0, acc.diet.protein - grams);
+    }
+    persistAndSync(false); renderCurrentTab();
+  };
+  window.logWeeklyWeight = () => {
+    const acc = getActiveAccount();
+    const kg = Number(document.getElementById("weeklyWeightInput")?.value);
+    if (!kg || kg < 20 || kg > 250) return showToast("Invalid weight");
+    acc.profile.weightKg = Number(kg.toFixed(1));
+    acc.diet.weights.push({ date: `Wk ${acc.diet.weights.length + 1}`, kg: acc.profile.weightKg });
+    if (acc.diet.weights.length > 7) acc.diet.weights = acc.diet.weights.slice(-7);
+    persistAndSync(true); renderCurrentTab(); showToast(`Logged ${acc.profile.weightKg} kg`);
+  };
+  window.openMealScanner = () => {
+    scanState = { baseProtein: 20, baseCalories: 450, multiplier: 1, thumb: "", boneNote: "Pair with curd/dahi, milk, or calcium-rich foods (sesame/paneer/greens) to support bone density & lean growth." };
+    document.getElementById("scanMealName").value = "";
+    document.getElementById("scanMealProtein").value = 20;
+    document.getElementById("scanMealCalories").value = 450;
+    document.getElementById("scanBoneNote").textContent = scanState.boneNote;
+    document.getElementById("mealScannerModal")?.classList.add("open");
+  };
+  window.closeMealScanner = () => document.getElementById("mealScannerModal")?.classList.remove("open");
+  window.applyScanMultiplier = mult => {
+    scanState.multiplier = mult;
+    document.querySelectorAll(".mult-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.mult) === mult));
+    document.getElementById("scanMealProtein").value = Math.round(scanState.baseProtein * mult);
+    document.getElementById("scanMealCalories").value = Math.round(scanState.baseCalories * mult);
+  };
+  window.analyzeTextMeal = () => {
+    const s = (document.getElementById("mealTextPrompt")?.value || "").toLowerCase();
+    if (!s) return;
+    let p = 16, c = 420;
+    let note = "Add a side of curd/dahi, milk, or sesame/paneer for extra calcium & bone support.";
+    if (/egg|anda/.test(s)) { p += 12; c += 145; note = "Eggs support protein + winter Vitamin D; pair with milk/curd for calcium."; }
+    if (/chicken|fish|mutton/.test(s)) { p += 24; c += 240; note = "High-protein main; pair with cooked greens or curd for balanced minerals."; }
+    if (/paneer/.test(s)) { p += 16; c += 210; note = "Great source of both complete protein and bone-building calcium."; }
+    if (/rajma|dal|chana|lobia/.test(s)) { p += 11; c += 180; note = "Legumes + rice/roti + curd give complete amino acids and steady energy."; }
+    if (/curd|dahi|milk/.test(s)) { p += 8; c += 120; note = "Solid calcium & protein boost for teen bone density."; }
+    scanState.baseProtein = p; scanState.baseCalories = c; scanState.boneNote = note;
+    document.getElementById("scanMealName").value = document.getElementById("mealTextPrompt").value.trim().slice(0, 45);
+    document.getElementById("scanBoneNote").textContent = note;
+    applyScanMultiplier(scanState.multiplier);
+  };
+  window.handleMealImageSelected = async event => {
+    const file = event?.target?.files?.[0];
+    if (!file) return;
+    const loader = document.getElementById("scannerLoading");
+    if (loader) loader.style.display = "block";
+    try {
+      scanState.thumb = await compressImageFile(file, 160, 0.55);
+      document.getElementById("scannerThumbPreview").src = scanState.thumb;
+      if (vault.apiKey) {
+        const vision = await compressImageFile(file, 800, 0.72);
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(vault.apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [
+              { text: "Estimate meal name, protein grams (integer), kcal (integer), and a short calcium/bone-support tip. Format: Name: ... | Protein: ...g | Calories: ...kcal | Tip: ..." },
+              { inlineData: { mimeType: "image/jpeg", data: vision.split(",")[1] } }
+            ] }]
+          })
+        });
+        const data = await resp.json();
+        const out = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const pm = out.match(/protein[:\s]*(\d{1,3})/i);
+        const cm = out.match(/calor\w*[:\s]*(\d{2,4})/i);
+        const nm = out.match(/name[:\s]*([^\n|]+)/i);
+        const tm = out.match(/tip[:\s]*([^\n]+)/i);
+        if (pm) scanState.baseProtein = Number(pm[1]);
+        if (cm) scanState.baseCalories = Number(cm[1]);
+        if (nm?.[1]) document.getElementById("scanMealName").value = nm[1].trim().slice(0, 45);
+        if (tm?.[1]) {
+          scanState.boneNote = tm[1].trim().slice(0, 140);
+          document.getElementById("scanBoneNote").textContent = scanState.boneNote;
+        }
+        applyScanMultiplier(scanState.multiplier);
+      }
+    } catch (_) {}
+    if (loader) loader.style.display = "none";
+  };
+  window.saveScannedMeal = () => {
+    const acc = getActiveAccount();
+    const name = (document.getElementById("scanMealName")?.value || "Meal").trim();
+    const protein = Number(document.getElementById("scanMealProtein")?.value) || 0;
+    const calories = Number(document.getElementById("scanMealCalories")?.value) || 0;
+    acc.diet.protein += protein; acc.diet.calories += calories;
+    acc.diet.proteinHistory.push({ label: name, grams: protein });
+    acc.diet.meals.unshift({ id: `m_${Date.now()}`, name, protein, calories, mult: scanState.multiplier, thumb: scanState.thumb });
+    if (acc.diet.meals.length > 8) acc.diet.meals = acc.diet.meals.slice(0, 8);
+    persistAndSync(false); closeMealScanner(); renderCurrentTab(); showToast(`+${protein}g logged`);
+  };
+  window.deleteLoggedMeal = id => {
+    const acc = getActiveAccount();
+    const idx = acc.diet.meals.findIndex(m => m.id === id);
+    if (idx === -1) return;
+    const [rem] = acc.diet.meals.splice(idx, 1);
+    acc.diet.protein = Math.max(0, acc.diet.protein - rem.protein);
+    acc.diet.calories = Math.max(0, acc.diet.calories - rem.calories);
+    persistAndSync(false); renderCurrentTab();
+  };
+
+  function renderDietTab() {
+    const acc = getActiveAccount();
+    const m = computeAccountMetrics(acc);
+    const prot = acc.diet.protein || 0;
+    const pct = Math.min(100, Math.round((prot / Math.max(1, m.proteinMax)) * 100));
+    const filter = acc.diet.filter || "all";
+    const items = DIET_ITEMS.filter(it => filter === "all" || it.group === filter);
+    const mode = acc.diet.builderMode === "veg" ? "veg" : "nonveg";
+    const weights = acc.diet.weights || [];
+    const lastKg = weights[weights.length - 1]?.kg ?? acc.profile.weightKg ?? 55;
+    const firstKg = weights[0]?.kg ?? lastKg;
+    const diffKg = Number((lastKg - firstKg).toFixed(1));
+    const surplusAdvice = diffKg >= 0.25 && diffKg <= 0.5
+      ? `On track (+${diffKg} kg trend). Maintain current intake & ~${m.proteinMin}–${m.proteinMax}g protein.`
+      : diffKg < 0.25
+      ? `Trend ${diffKg >= 0 ? "+" : ""}${diffKg} kg. Add ~150–200 kcal/day (milk, peanut butter, extra roti/rice) toward +0.25–0.5 kg/wk.`
+      : `Trend +${diffKg} kg (above lean pace). Trim ~150 kcal/day while keeping ~${m.proteinMin}g protein.`;
+
+    return `
+      <section class="card hero-card">
+        <div class="card-header" style="margin-bottom:6px;">
+          <div>
+            <span class="eyebrow">Daily Protein Target (1.6–2.0 g/kg)</span>
+            <div class="hero-stat">${prot}g <span>/ ${m.proteinMin}–${m.proteinMax}g</span></div>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="btn-ghost" onclick="undoProtein()">Undo</button>
+            <button type="button" class="btn-ghost" onclick="resetProteinDay()">Reset</button>
+          </div>
+        </div>
+        <div class="progress-track" style="margin-bottom:10px;"><div class="progress-fill" style="width:${pct}%;"></div></div>
+        <div style="font-size:0.75rem;color:var(--text-secondary);margin-bottom:10px;">${acc.diet.calories || 0} kcal logged • Pace: +0.25–0.5 kg/wk</div>
+        <div class="grid-2" style="margin-bottom:7px;">
+          <button type="button" class="btn-secondary" onclick="addProtein(10, 'Milk / Curd')">+10g Milk / Curd</button>
+          <button type="button" class="btn-secondary" onclick="addProtein(12, '2 Eggs')">+12g 2 Eggs</button>
+          <button type="button" class="btn-secondary" onclick="addProtein(15, 'Paneer / Dal')">+15g Paneer / Dal</button>
+          <button type="button" class="btn-secondary" onclick="addProtein(20, 'Meat / Fish')">+20g Meat / Fish</button>
+        </div>
+        <button type="button" class="btn-primary" style="width:100%;" onclick="openMealScanner()">📸 Log Meal Photo / Text</button>
+        ${(acc.diet.meals || []).length ? `<div style="margin-top:10px;">${acc.diet.meals.map(meal => `
+          <div class="meal-card">
+            <img class="meal-thumb" src="${meal.thumb || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2318181b'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-size='22'%3E%F0%9F%A5%97%3C/text%3E%3C/svg%3E"}" alt="" />
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:0.83rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(meal.name)} (${meal.mult || 1}x)</div>
+              <div style="font-size:0.73rem;color:var(--accent);">+${meal.protein}g • ${meal.calories} kcal</div>
+            </div>
+            <button type="button" class="btn-ghost" onclick="deleteLoggedMeal('${escapeHtml(meal.id)}')">✕</button>
+          </div>
+        `).join("")}</div>` : ""}
+      </section>
+
+      <section class="card">
+        <div class="pill-wrap">
+          <button type="button" class="pill ${filter === 'all' ? 'active' : ''}" onclick="setDietFilter('all')">All</button>
+          <button type="button" class="pill ${filter === 'meals' ? 'active' : ''}" onclick="setDietFilter('meals')">Meals</button>
+          <button type="button" class="pill ${filter === 'bone' ? 'active' : ''}" onclick="setDietFilter('bone')">Bone & Winter</button>
+          <button type="button" class="pill ${filter === 'upgrade' ? 'active' : ''}" onclick="setDietFilter('upgrade')">Upgrades</button>
+        </div>
+        ${items.map(it => {
+          const done = !!acc.diet.checks[it.key];
+          return `
+            <div class="check-item ${done ? 'done' : ''}" onclick="toggleCheck('diet', '${it.key}')">
+              <div class="check-box">${done ? '✓' : ''}</div>
+              <div style="flex:1;min-width:0;">
+                <p class="check-title">${escapeHtml(it.title)}</p>
+                <p class="check-desc">${escapeHtml(it.desc)}</p>
+                ${it.group === "meals" ? `<button type="button" class="action-chip" onclick="event.stopPropagation();toggleSyncedMealCheck('${it.key}', 25)">${acc.diet.syncedChecks[it.key] ? '✓ +25g Synced' : '+25g Sync'}</button>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Plate Builder & Weekly Weigh-In</h3>
+            <p class="card-sub">BMI ${m.bmi} • ${weights.map(w => `${w.date}: ${w.kg}kg`).join(" → ")}</p>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="pill ${mode === 'nonveg' ? 'active' : ''}" onclick="setBuilderMode('nonveg')">Non-Veg</button>
+            <button type="button" class="pill ${mode === 'veg' ? 'active' : ''}" onclick="setBuilderMode('veg')">Veg</button>
+          </div>
+        </div>
+        <div class="subtle-callout" style="margin-bottom:9px;">
+          ${mode === "nonveg"
+            ? `<strong>AM:</strong> 2–3 eggs + roti/paratha/oats + nuts • <strong>PM:</strong> Rice/rotis + dal/rajma or chicken/fish/mutton + curd • <strong>Night:</strong> Milk/curd + banana or egg curry + veg`
+            : `<strong>AM:</strong> Paneer/curd + roti/paratha/oats + nuts • <strong>PM:</strong> Rice/rotis + dal/rajma/chana/lobia + curd • <strong>Night:</strong> Milk/curd + peanut butter/chana + paneer/dal + veg`}
+        </div>
+        <div style="display:flex;gap:7px;margin-bottom:8px;">
+          <input id="weeklyWeightInput" type="number" step="0.1" class="ios-input" value="${lastKg}" />
+          <button type="button" class="btn-primary" onclick="logWeeklyWeight()">Log kg</button>
+        </div>
+        <div class="subtle-callout">${escapeHtml(surplusAdvice)}</div>
+      </section>
+
+      ${renderCollapsibleAi("diet", "Diet Specialist", ["Low morning appetite?", "Hit protein floor easily", "Adjust surplus calories"])}
+    `;
+  }
+
+  // =========================================================================
+  // 8. CATEGORY 2: TRAINING (STRENGTH, IMPACT WITHOUT TREADMILL, REST)
+  // =========================================================================
+  const TRAINING_BLOCKS = {
+    strength: [
+      { key: "t_warmup", title: "5–8 Min Cold-Weather Warm-Up", desc: "Mobilize ankles, hips, thoracic spine, and shoulders first." },
+      { key: "t_main1", title: "Push & Pull Calisthenics", desc: "Push-up progressions (incline/standard/diamond/pike) + inverted rows or pull-ups/negatives." },
+      { key: "t_main2", title: "Legs & Single-Leg Stability", desc: "Bodyweight squats, split squats/lunges, single-leg glute bridges/hinges." },
+      { key: "t_main3", title: "Core, Upper Back & Wall Handstand", desc: "Planks/hollow holds/dead bugs + wall slides/scapular pulls; brief controlled wall handstand only when fresh." }
+    ],
+    impact: [
+      { key: "t_warmup", title: "5–8 Min Ankle & Joint Warm-Up", desc: "Warm up calves, ankles, hips, and shoulders in cold weather." },
+      { key: "t_main1", title: "Bone-Loading Impact (No Treadmill)", desc: "Short crisp pogo hops, jump squats, or broad jumps on a forgiving surface (mat/grass) rather than hard concrete." },
+      { key: "t_main2", title: "Conditioning & Footwork", desc: "High-knee intervals, shadow boxing/footwork rounds, or brisk outdoor walk/jog." },
+      { key: "t_main3", title: "Cool-Down & Mobility", desc: "Light stretching for calves, quads, hip flexors, and thoracic spine." }
+    ],
+    rest: [
+      { key: "t_warmup", title: "Thoracic & Shoulder Mobility", desc: "Wall slides, cat-camel, and light mobility." },
+      { key: "t_main1", title: "Easy Walk / Active Recovery", desc: "Relaxed movement for circulation." },
+      { key: "t_main2", title: "Joint & Tendon Adaptation", desc: "Let connective tissue recover." },
+      { key: "t_main3", title: "Sleep Wind-Down", desc: "Protect 8–9.5h sleep." }
+    ]
+  };
+  const SHARED_TRAINING_HABITS = [
+    { key: "t_posture", title: "Posture & Screen Ergonomics", desc: "Keep screens near eye level; avoid resting chin/cheek on one hand." },
+    { key: "t_breaks", title: "45–60 Min Study Movement Breaks", desc: "Stand up, walk briefly, and open shoulders during study blocks." },
+    { key: "t_fuel", title: "Post-Session Protein & Hydration", desc: "Rehydrate and pair sessions with steady protein & calcium." }
+  ];
+
+  window.setTrainingMode = m => { getActiveAccount().training.mode = m; persistAndSync(false); renderCurrentTab(); };
+  window.cycleRhythmDay = i => {
+    const acc = getActiveAccount();
+    const order = ["Strength", "Impact", "Rest"];
+    acc.training.rhythm[i] = order[(order.indexOf(acc.training.rhythm[i]) + 1) % order.length];
+    persistAndSync(false); renderCurrentTab();
+  };
+  window.addTrainingLog = () => {
+    const acc = getActiveAccount();
+    const inp = document.getElementById("trainingLogInput");
+    if (!inp?.value.trim()) return;
+    acc.training.logs.unshift({ date: getTodayKey().slice(5), text: inp.value.trim().slice(0, 100) });
+    if (acc.training.logs.length > 6) acc.training.logs = acc.training.logs.slice(0, 6);
+    inp.value = ""; persistAndSync(false); renderCurrentTab(); showToast("Session logged");
+  };
+
+  function renderTrainingTab() {
+    const acc = getActiveAccount();
+    const mode = acc.training.mode || "strength";
+    const prog = getCategoryProgress("training", acc);
+    const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const items = [...(TRAINING_BLOCKS[mode] || TRAINING_BLOCKS.strength), ...SHARED_TRAINING_HABITS];
+
+    return `
+      <section class="card hero-card">
+        <span class="eyebrow">Home Calisthenics & Impact</span>
+        <div class="hero-stat">${prog.done}/${prog.total} <span>completed today</span></div>
+        <p class="card-sub" style="margin-bottom:10px;">Strength 3–4x/wk • Impact 2–3x/wk (No Treadmill)</p>
+        <div class="segmented" style="grid-template-columns:repeat(3,1fr);">
+          <button type="button" class="seg-btn ${mode === 'strength' ? 'active' : ''}" onclick="setTrainingMode('strength')">Strength</button>
+          <button type="button" class="seg-btn ${mode === 'impact' ? 'active' : ''}" onclick="setTrainingMode('impact')">Impact</button>
+          <button type="button" class="seg-btn ${mode === 'rest' ? 'active' : ''}" onclick="setTrainingMode('rest')">Rest / Mob</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;">
+          ${days.map((d, i) => `<button type="button" class="day-pill" onclick="cycleRhythmDay(${i})"><span>${d}</span><span style="color:var(--accent);font-size:9px;">${(acc.training.rhythm[i] || "Strength").slice(0, 3)}</span></button>`).join("")}
+        </div>
+      </section>
+      <section class="card">
+        ${items.map(it => {
+          const done = !!acc.training.checks[it.key];
+          return `<div class="check-item ${done ? 'done' : ''}" onclick="toggleCheck('training', '${it.key}')"><div class="check-box">${done ? '✓' : ''}</div><div style="flex:1;min-width:0;"><p class="check-title">${escapeHtml(it.title)}</p><p class="check-desc">${escapeHtml(it.desc)}</p></div></div>`;
+        }).join("")}
+      </section>
+      <section class="card">
+        <h3 class="card-title" style="margin-bottom:8px;">Progressive Overload Log</h3>
+        <div style="display:flex;gap:7px;margin-bottom:8px;">
+          <input id="trainingLogInput" type="text" class="ios-input" placeholder="e.g., 3x10 push-ups + 3x15 pogo hops on mat" onkeydown="if(event.key==='Enter') addTrainingLog()" />
+          <button type="button" class="btn-primary" onclick="addTrainingLog()">Log</button>
+        </div>
+        ${(acc.training.logs || []).map(l => `<div style="font-size:0.76rem;color:var(--text-secondary);padding:5px 0;border-bottom:1px solid var(--border-hairline);"><strong style="color:var(--accent);">${escapeHtml(l.date)}</strong> — ${escapeHtml(l.text)}</div>`).join("")}
+      </section>
+      ${renderCollapsibleAi("training", "Training Coach", ["Progress push-ups & rows", "No-treadmill conditioning", "Cold-weather warm-up"])}
+    `;
+  }
+
+  // =========================================================================
+  // 9. CATEGORY 3: DEBLOAT & FLUID BALANCE
+  // =========================================================================
+  const DEBLOAT_ITEMS = [
+    { key: "b_morning_water", cat: "morning", title: "Morning Glass of Water", desc: "Rehydrate shortly after waking even when cold." },
+    { key: "b_cool_compress", cat: "morning", title: "Cool Damp Cloth Compress (2–3 min)", desc: "Gentle reset over eyes/cheeks—never raw ice directly on skin." },
+    { key: "b_steady_sodium", cat: "daytime", title: "Steady Water & Salt Balance", desc: "Sip water steadily; avoid zero-salt or dehydration stunts." },
+    { key: "b_pace_meals", cat: "daytime", title: "Space & Pace Meals", desc: "Avoid stuffing huge portions all at once." },
+    { key: "b_potassium", cat: "daytime", title: "Potassium-Rich Whole Foods", desc: "Include bananas, vegetables, pulses/dal, and curd." },
+    { key: "b_walk", cat: "daytime", title: "Light Walk or Movement", desc: "Supports digestion and circulation." },
+    { key: "b_no_late_salt", cat: "evening", title: "Avoid Heavy Salty Late-Night Meals", desc: "Reduces morning water retention." },
+    { key: "b_sleep", cat: "evening", title: "8–9.5h Consistent Sleep", desc: "Key for low morning puffiness and recovery." },
+    { key: "b_no_crash", cat: "safety", title: "Zero Crash / Dehydration Stunts", desc: "No water-cutting, diuretics, or laxatives." }
+  ];
+
+  window.setDebloatFilter = f => { getActiveAccount().debloat.filter = f; saveVaultLocal(); renderCurrentTab(); };
+  window.toggleRescueCard = () => { const a = getActiveAccount(); a.debloat.rescueExpanded = !a.debloat.rescueExpanded; saveVaultLocal(); renderCurrentTab(); };
+  window.toggleTriggerLog = () => { const a = getActiveAccount(); a.debloat.triggerLogOpen = !a.debloat.triggerLogOpen; saveVaultLocal(); renderCurrentTab(); };
+  window.setDecoderTab = t => { getActiveAccount().debloat.decoderTab = t; saveVaultLocal(); renderCurrentTab(); };
+  window.markRescueDone = () => { const a = getActiveAccount(); a.debloat.checks.b_morning_water = true; a.debloat.checks.b_cool_compress = true; persistAndSync(false); renderCurrentTab(); showToast("Morning rescue done"); };
+  window.addDebloatTrigger = () => {
+    const acc = getActiveAccount();
+    const inp = document.getElementById("debloatTriggerInput");
+    if (!inp?.value.trim()) return;
+    acc.debloat.logs.unshift({ date: getTodayKey().slice(5), text: inp.value.trim().slice(0, 90) });
+    if (acc.debloat.logs.length > 6) acc.debloat.logs = acc.debloat.logs.slice(0, 6);
+    inp.value = ""; saveVaultLocal(); renderCurrentTab(); showToast("Observation logged");
+  };
+
+  function renderDebloatTab() {
+    const acc = getActiveAccount();
+    const prog = getCategoryProgress("debloat", acc);
+    const filter = acc.debloat.filter || "all";
+    const decTab = acc.debloat.decoderTab || "puffiness";
+    const items = DEBLOAT_ITEMS.filter(it => filter === "all" || it.cat === filter);
+
+    const decoderText = decTab === "puffiness"
+      ? "Fluctuates with sleep, salty late dinners, or lying flat. Eases with steady hydration, sleep, and a cool damp cloth—never water cutting."
+      : decTab === "bloating"
+      ? "Often linked to eating too fast or huge single meals. Space meals out and take a short walk."
+      : `At ${acc.profile.weightKg || 55} kg, real facial/body composition shifts take months of lean training and nutrition—never dehydrate.`;
+
+    return `
+      <section class="card hero-card">
+        <div class="card-header" style="margin-bottom:4px;">
+          <div>
+            <span class="eyebrow">Fluid & Digestion Balance</span>
+            <div class="hero-stat">${prog.done}/${prog.total} <span>habits steady</span></div>
+          </div>
+          <button type="button" class="btn-secondary" onclick="toggleRescueCard()">${acc.debloat.rescueExpanded ? 'Hide' : '3-Min Rescue'}</button>
+        </div>
+        ${acc.debloat.rescueExpanded ? `
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border-hairline);font-size:0.79rem;color:var(--text-secondary);line-height:1.45;">
+            <div>1. Drink a glass of water shortly after waking.</div>
+            <div>2. Hold a cool, damp cloth over eyes/cheeks for 2–3 min (never raw ice on skin).</div>
+            <div>3. Optional: 2–3 min feather-light upward/outward strokes with plain moisturizer over clean skin (skip active breakouts & avoid pressing hard on neck).</div>
+            <button type="button" class="btn-primary" style="width:100%;margin-top:8px;" onclick="markRescueDone()">✓ Mark Morning Rescue Done</button>
+          </div>
+        ` : ""}
+      </section>
+
+      <section class="card">
+        <div class="pill-wrap">
+          ${["all", "morning", "daytime", "evening", "safety"].map(f => `<button type="button" class="pill ${filter === f ? 'active' : ''}" onclick="setDebloatFilter('${f}')">${f[0].toUpperCase() + f.slice(1)}</button>`).join("")}
+        </div>
+        ${items.map(it => {
+          const done = !!acc.debloat.checks[it.key];
+          return `<div class="check-item ${done ? 'done' : ''}" onclick="toggleCheck('debloat', '${it.key}')"><div class="check-box">${done ? '✓' : ''}</div><div style="flex:1;min-width:0;"><p class="check-title">${escapeHtml(it.title)}</p><p class="check-desc">${escapeHtml(it.desc)}</p></div></div>`;
+        }).join("")}
+      </section>
+
+      <section class="card">
+        <div class="card-header" style="margin-bottom:8px;">
+          <h3 class="card-title">Puffiness vs. Bloating vs. Fat</h3>
+          <button type="button" class="btn-ghost" onclick="toggleTriggerLog()">${acc.debloat.triggerLogOpen ? 'Hide Log' : 'Trigger Log'}</button>
+        </div>
+        <div class="segmented" style="grid-template-columns:repeat(3,1fr);">
+          <button type="button" class="seg-btn ${decTab === 'puffiness' ? 'active' : ''}" onclick="setDecoderTab('puffiness')">Puffiness</button>
+          <button type="button" class="seg-btn ${decTab === 'bloating' ? 'active' : ''}" onclick="setDecoderTab('bloating')">Bloating</button>
+          <button type="button" class="seg-btn ${decTab === 'fat' ? 'active' : ''}" onclick="setDecoderTab('fat')">Frame</button>
+        </div>
+        <div class="subtle-callout">${escapeHtml(decoderText)}</div>
+
+        ${acc.debloat.triggerLogOpen ? `
+          <div style="margin-top:9px;padding-top:9px;border-top:1px solid var(--border-hairline);">
+            <div style="display:flex;gap:6px;margin-bottom:6px;">
+              <input id="debloatTriggerInput" type="text" class="ios-input" placeholder="e.g., Late salty dinner or short sleep" onkeydown="if(event.key==='Enter') addDebloatTrigger()" />
+              <button type="button" class="btn-secondary" onclick="addDebloatTrigger()">Log</button>
+            </div>
+            ${(acc.debloat.logs || []).map(l => `<div style="font-size:0.75rem;color:var(--text-secondary);padding:3px 0;"><strong>${escapeHtml(l.date)}</strong> — ${escapeHtml(l.text)}</div>`).join("")}
+          </div>
+        ` : ""}
+
+        <div class="safety-callout" style="margin-top:9px;">
+          <strong>When to see a doctor:</strong> Seek prompt medical care for sudden, severe, painful, or one-sided swelling, trouble breathing, or persistent stomach pain/bloating.
+        </div>
+      </section>
+
+      ${renderCollapsibleAi("debloat", "Debloat Specialist", ["Morning puffiness", "Prevent post-meal bloat", "Safe debloat while gaining"])}
+    `;
+  }
+
+  // =========================================================================
+  // 10. CATEGORY 4: SKIN, FACIAL HABITS & PRE-BED WIND-DOWN
+  // =========================================================================
+  const SKIN_ITEMS = [
+    { key: "s_am_cleanse", title: "Morning Gentle Cleanse", desc: "Lukewarm water or mild non-stripping cleanser." },
+    { key: "s_am_moist", title: "Damp-Skin Moisturizer & Lip Balm", desc: "Apply right after washing." },
+    { key: "s_am_spf", title: "Broad-Spectrum SPF 50 PA++++", desc: "Apply daytime even in winter/cold weather." },
+    { key: "s_pm_cleanse", title: "Evening Cleanser", desc: "Cleanse gently at night; wash sweat after workouts." },
+    { key: "s_pm_moist", title: "Night Barrier Moisturizer", desc: "Seal hydration against dry air & indoor heat." },
+    { key: "s_oral_posture", title: "Relaxed Nasal & Tongue Posture", desc: "Tongue lightly on palate, lips relaxed, teeth slightly apart." },
+    { key: "s_study_breaks", title: "Screen Height & Study Breaks", desc: "Avoid resting chin or cheek heavily on one hand." },
+    { key: "s_no_jaw_hacks", title: "Skip Hard Jaw Tools & Harsh Scrubs", desc: "No tough jaw devices, forceful mewing, or DIY hacks." },
+    { key: "s_nails_hygiene", title: "Pillowcase, Nails, Facial Hair & Breakouts", desc: "Keep facial hair/stubble neat with moisturizer underneath, trim nails, swap pillowcases, and avoid picking." },
+    { key: "s_screen_winddown", title: "60-Min Pre-Bed Screen Wind-Down", desc: "Step away from bright screens an hour before bed to protect 8–9.5h sleep." }
+  ];
+
+  window.toggleDrySkinAlert = () => { const a = getActiveAccount(); a.skin.dryAlert = !a.skin.dryAlert; if (a.skin.dryAlert) a.skin.cleanserMode = "cetaphil"; persistAndSync(false); renderCurrentTab(); };
+  window.setCleanserMode = m => { getActiveAccount().skin.cleanserMode = m; persistAndSync(false); renderCurrentTab(); };
+  window.toggleSkinLog = () => { const a = getActiveAccount(); a.skin.logOpen = !a.skin.logOpen; saveVaultLocal(); renderCurrentTab(); };
+  window.addSkinLog = () => {
+    const acc = getActiveAccount();
+    const inp = document.getElementById("skinLogInput");
+    if (!inp?.value.trim()) return;
+    acc.skin.logs.unshift({ date: getTodayKey().slice(5), text: inp.value.trim().slice(0, 90) });
+    if (acc.skin.logs.length > 6) acc.skin.logs = acc.skin.logs.slice(0, 6);
+    inp.value = ""; saveVaultLocal(); renderCurrentTab(); showToast("Note logged");
+  };
+
+  function renderSkinTab() {
+    const acc = getActiveAccount();
+    const prog = getCategoryProgress("skin", acc);
+    const cleanser = acc.skin.cleanserMode === "salicinamide" ? "salicinamide" : "cetaphil";
+
+    return `
+      <section class="card hero-card">
+        <span class="eyebrow">Barrier, Facial Habits & Wind-Down</span>
+        <div class="hero-stat">${prog.done}/${prog.total} <span>completed today</span></div>
+        <div class="switch-row" style="margin-top:10px;" onclick="toggleDrySkinAlert()">
+          <div><div style="font-weight:600;font-size:0.82rem;">Dry / Flaky Winter Skin Alert</div></div>
+          <div class="switch-pill ${acc.skin.dryAlert ? 'on' : ''}"></div>
+        </div>
+        <div class="segmented" style="grid-template-columns:repeat(2,1fr);margin-bottom:8px;">
+          <button type="button" class="seg-btn ${cleanser === 'cetaphil' ? 'active' : ''}" onclick="setCleanserMode('cetaphil')">PM: Cetaphil Gentle</button>
+          <button type="button" class="seg-btn ${cleanser === 'salicinamide' ? 'active' : ''}" onclick="setCleanserMode('salicinamide')">PM: 2% Sali-Cinamide</button>
+        </div>
+        <div class="subtle-callout">
+          ${cleanser === "cetaphil"
+            ? "<strong>Cetaphil Gentle Night:</strong> Low-irritation barrier support for dry, tight, or cold-wind-exposed skin."
+            : "<strong>2% Sali-Cinamide Wash:</strong> Targeted pore/blemish support—pair with plain moisturizer and pause if dryness or flaking appears."}
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header" style="margin-bottom:8px;">
+          <h3 class="card-title">Daily Skin, Posture & Sleep Checklist</h3>
+          <button type="button" class="btn-ghost" onclick="toggleSkinLog()">${acc.skin.logOpen ? 'Hide Log' : 'Obs. Log'}</button>
+        </div>
+        ${SKIN_ITEMS.map(it => {
+          const done = !!acc.skin.checks[it.key];
+          return `<div class="check-item ${done ? 'done' : ''}" onclick="toggleCheck('skin', '${it.key}')"><div class="check-box">${done ? '✓' : ''}</div><div style="flex:1;min-width:0;"><p class="check-title">${escapeHtml(it.title)}</p><p class="check-desc">${escapeHtml(it.desc)}</p></div></div>`;
+        }).join("")}
+
+        ${acc.skin.logOpen ? `
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border-hairline);">
+            <div style="display:flex;gap:6px;margin-bottom:6px;">
+              <input id="skinLogInput" type="text" class="ios-input" placeholder="e.g., Cheek dryness from indoor heater" onkeydown="if(event.key==='Enter') addSkinLog()" />
+              <button type="button" class="btn-secondary" onclick="addSkinLog()">Log</button>
+            </div>
+            ${(acc.skin.logs || []).map(l => `<div style="font-size:0.75rem;color:var(--text-secondary);padding:3px 0;"><strong>${escapeHtml(l.date)}</strong> — ${escapeHtml(l.text)}</div>`).join("")}
+          </div>
+        ` : ""}
+
+        <div class="subtle-callout" style="margin-top:8px;">
+          <strong>Professional check-in:</strong> See a dentist/orthodontist for jaw pain, clicking, or clenching, and a doctor for persistent nasal/airway blockage.
+        </div>
+      </section>
+
+      ${renderCollapsibleAi("skin", "Skincare Specialist", ["Cold-air flaking", "Cetaphil vs Sali-Cinamide", "Jaw & tongue posture"])}
+    `;
+  }
+
+  // =========================================================================
+  // 11. CATEGORY 5: HAIR GROW-OUT & LOW TAPER FADE TRACKER
+  // =========================================================================
+  const HAIR_ITEMS = [
+    { key: "h_protein", title: "Steady Protein & Surplus Fuel", desc: "Follicles rely on consistent daily protein and calories." },
+    { key: "h_gentle_wash", title: "Gentle Scalp Wash as Needed", desc: "Clear sweat and buildup without harsh stripping." },
+    { key: "h_ends_cond", title: "Conditioner on Mid-Lengths & Ends", desc: "Keep heavy buildup off a flake-prone scalp." },
+    { key: "h_winter_protect", title: "Winter Dryness & Friction Care", desc: "Light moisture if dry; avoid rough towel rub or high heat." },
+    { key: "h_no_top_trim", title: "Zero Top Trim at Barber", desc: "Low taper fade on sides/back only while growing out top." }
+  ];
+
+  window.setHairGoalPreset = w => { const a = getActiveAccount(); a.hair.goalWeeks = w; if (a.hair.week > w) a.hair.week = w; persistAndSync(false); renderCurrentTab(); };
+  window.setHairSliderWeek = v => { const a = getActiveAccount(); a.hair.week = Math.max(1, Math.min(a.hair.goalWeeks, Number(v))); persistAndSync(false); renderCurrentTab(); };
+  window.toggleDryScalpAlert = () => { const a = getActiveAccount(); a.hair.dryScalpAlert = !a.hair.dryScalpAlert; persistAndSync(false); renderCurrentTab(); };
+  window.logBarberFade = () => { const a = getActiveAccount(); a.hair.lastFadeDate = getTodayKey().slice(5); a.hair.weeksSinceFade = 0; persistAndSync(false); renderCurrentTab(); showToast("Logged low taper fade"); };
+  window.applyCustomHairSetup = () => {
+    const a = getActiveAccount();
+    const w = Number(document.getElementById("hairCustomWeeks")?.value) || a.hair.goalWeeks || 12;
+    const tex = document.getElementById("hairCustomTexture")?.value || a.hair.texture || "Wavy";
+    const st = (document.getElementById("hairCustomStyle")?.value || a.hair.targetStyle || "").trim();
+    a.hair.goalWeeks = Math.max(1, Math.min(104, Math.round(w)));
+    if (a.hair.week > a.hair.goalWeeks) a.hair.week = a.hair.goalWeeks;
+    a.hair.texture = tex;
+    if (st) a.hair.targetStyle = st.slice(0, 80);
+    persistAndSync(false); renderCurrentTab(); showToast("Hair goal updated");
+  };
+  window.copyBarberScript = () => {
+    const a = getActiveAccount();
+    try { navigator.clipboard?.writeText(`Low taper fade on sides and back with a soft blend. Please do NOT cut or thin the top—growing it out for ${a.hair.goalWeeks} weeks (${a.hair.targetStyle}).`); } catch (_) {}
+    showToast("Barber script copied");
+  };
+
+  function renderHairTab() {
+    const acc = getActiveAccount();
+    const goalWeeks = Math.max(1, Number(acc.hair.goalWeeks) || 12);
+    const curWeek = Math.max(1, Math.min(goalWeeks, Number(acc.hair.week) || 1));
+    const curCm = Number((curWeek * (1.1 / 4.33)).toFixed(1));
+    const goalCm = Number((goalWeeks * (1.1 / 4.33)).toFixed(1));
+    const tex = acc.hair.texture || "Wavy";
+
+    return `
+      <section class="card hero-card">
+        <div class="card-header" style="margin-bottom:6px;">
+          <div>
+            <span class="eyebrow">Hair Grow-Out</span>
+            <div class="hero-stat">Wk ${curWeek} <span>/ ${goalWeeks} (~${curCm} / ~${goalCm} cm)</span></div>
+          </div>
+          <span class="chip-pill accent">${tex}</span>
+        </div>
+        <div class="pill-wrap">
+          ${[8, 12, 16, 24, 36].map(w => `<button type="button" class="pill ${goalWeeks === w ? 'active' : ''}" onclick="setHairGoalPreset(${w})">${w}W</button>`).join("")}
+        </div>
+        <input type="range" min="1" max="${goalWeeks}" value="${curWeek}" oninput="setHairSliderWeek(this.value)" />
+        <div style="font-size:0.74rem;color:var(--text-secondary);margin-top:7px;">
+          ${tex === "Straight" ? "Straight hair shows length directly (~1–1.25 cm/month)." : "Waves/curls create shrinkage—judge overall length across months, not week to week."}
+        </div>
+
+        <div class="grid-3" style="margin-top:9px;margin-bottom:8px;">
+          <div>
+            <label class="field-label" for="hairCustomWeeks">Weeks</label>
+            <input id="hairCustomWeeks" type="number" min="1" max="104" class="ios-input" value="${goalWeeks}" onchange="applyCustomHairSetup()" />
+          </div>
+          <div>
+            <label class="field-label" for="hairCustomTexture">Texture</label>
+            <select id="hairCustomTexture" class="ios-select" onchange="applyCustomHairSetup()">
+              ${["Straight", "Wavy", "Curly"].map(t => `<option value="${t}" ${tex === t ? 'selected' : ''}>${t}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="hairCustomStyle">Style</label>
+            <input id="hairCustomStyle" type="text" class="ios-input" value="${escapeHtml(acc.hair.targetStyle || "")}" onchange="applyCustomHairSetup()" />
+          </div>
+        </div>
+
+        <div class="switch-row" style="margin-bottom:8px;" onclick="toggleDryScalpAlert()">
+          <div>
+            <div style="font-weight:600;font-size:0.8rem;">Dry Winter Air / Flaky Scalp Alert</div>
+            <div style="font-size:0.71rem;color:var(--text-secondary);">Keep heavy oils off flaky scalp; condition mid-lengths & ends</div>
+          </div>
+          <div class="switch-pill ${acc.hair.dryScalpAlert ? 'on' : ''}"></div>
+        </div>
+
+        <div class="grid-2">
+          <button type="button" class="btn-secondary" onclick="logBarberFade()">${acc.hair.lastFadeDate ? `Fade: ${escapeHtml(acc.hair.lastFadeDate)}` : '+ Log Taper Fade'}</button>
+          <button type="button" class="btn-primary" onclick="copyBarberScript()">Copy Barber Script</button>
+        </div>
+      </section>
+
+      <section class="card">
+        ${HAIR_ITEMS.map(it => {
+          const done = !!acc.hair.checks[it.key];
+          return `<div class="check-item ${done ? 'done' : ''}" onclick="toggleCheck('hair', '${it.key}')"><div class="check-box">${done ? '✓' : ''}</div><div style="flex:1;min-width:0;"><p class="check-title">${escapeHtml(it.title)}</p><p class="check-desc">${escapeHtml(it.desc)}</p></div></div>`;
+        }).join("")}
+      </section>
+
+      ${renderCollapsibleAi("hair", "Hair Specialist", ["Expected growth pace", "Wave shrinkage", "Winter scalp care"])}
+    `;
+  }
+
+  // =========================================================================
+  // 12. CATEGORY 6: PROGRESS OVERVIEW & CLOUD LEADERBOARD
+  // =========================================================================
+  function getSortedLeaderboardRows(sortKey) {
+    const acc = getActiveAccount();
+    const myComputed = computeLeaderboardScore(acc);
+    const map = new Map();
+    cloudLeaderboardRows.forEach(r => { if (r?.uid) map.set(r.uid, r); });
+    map.set(myComputed.uid, myComputed);
+    const rows = Array.from(map.values());
+    rows.sort((a, b) => {
+      if (sortKey === "streak") return (b.streak || 0) - (a.streak || 0);
+      if (sortKey === "checks") return (b.overallPct || 0) - (a.overallPct || 0);
+      if (sortKey === "protein") return (b.protein || 0) - (a.protein || 0);
+      return (b.score || 0) - (a.score || 0);
+    });
+    return rows.map((r, idx) => ({ ...r, rank: idx + 1 }));
+  }
+
+  window.setProgressSubTab = s => { getActiveAccount().progress.subTab = s; saveVaultLocal(); renderCurrentTab(); };
+  window.setLeaderboardSort = s => { getActiveAccount().progress.lbSort = s; saveVaultLocal(); renderCurrentTab(); };
+
+  function renderProgressTab() {
+    const acc = getActiveAccount();
+    const m = computeAccountMetrics(acc);
+    const stats = getOverallAccountStats(acc);
+    const subTab = acc.progress?.subTab === "leaderboard" ? "leaderboard" : "overview";
+    const lbSort = acc.progress?.lbSort || "score";
+    const lbRows = getSortedLeaderboardRows(lbSort);
+    const myRow = lbRows.find(r => r.uid === acc.uid) || lbRows[0];
+
+    const subSwitcher = `
+      <div class="segmented" style="grid-template-columns:repeat(2,1fr);margin-bottom:12px;">
+        <button type="button" class="seg-btn ${subTab === 'overview' ? 'active' : ''}" onclick="setProgressSubTab('overview')">Overview</button>
+        <button type="button" class="seg-btn ${subTab === 'leaderboard' ? 'active' : ''}" onclick="setProgressSubTab('leaderboard')">Leaderboard (${lbRows.length})</button>
+      </div>
+    `;
+
+    // Leaderboard sub-tab omits the AI Specialist drawer per user specification
+    if (subTab === "leaderboard") {
+      return `
+        ${subSwitcher}
+        <section class="card">
+          <div class="card-header">
+            <div><h2 class="card-title">Cloud Leaderboard</h2><p class="card-sub">Live scores across signed-in devices</p></div>
+            <button type="button" class="btn-ghost" onclick="syncAccountToFirestore().then(()=>showToast('Synced'))">Refresh</button>
+          </div>
+          <div class="pill-wrap">
+            ${["score", "streak", "checks", "protein"].map(k => `<button type="button" class="pill ${lbSort === k ? 'active' : ''}" onclick="setLeaderboardSort('${k}')">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}
+          </div>
+          ${lbRows.map(row => {
+            const isMe = row.uid === acc.uid;
+            const medal = row.rank === 1 ? "🥇" : row.rank === 2 ? "🥈" : row.rank === 3 ? "🥉" : `#${row.rank}`;
+            return `
+              <div style="padding:11px;border-radius:14px;background:${isMe ? 'var(--accent-soft)' : 'var(--bg-subtle)'};border:1px solid ${isMe ? 'var(--accent-border)' : 'var(--border-hairline)'};margin-bottom:8px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <div style="font-weight:700;font-size:0.9rem;">${medal} ${escapeHtml(row.displayName || "Member")} ${isMe ? '<span class="chip-pill accent" style="margin-left:4px;">You</span>' : ''}</div>
+                  <div style="font-weight:700;font-size:1rem;color:var(--accent);">${row.score ?? 0} pts</div>
+                </div>
+                <div style="font-size:0.74rem;color:var(--text-secondary);">${row.overallPct ?? 0}% checks • ${row.protein ?? 0}g protein • 🔥 ${row.streak ?? 1}d</div>
+              </div>
+            `;
+          }).join("")}
+        </section>
+      `;
+    }
+
+    const cats = [{ key: "diet", label: "Diet" }, { key: "training", label: "Training" }, { key: "debloat", label: "Debloat" }, { key: "skin", label: "Skin" }, { key: "hair", label: "Hair" }];
+    return `
+      ${subSwitcher}
+      <section class="card hero-card">
+        <div class="card-header" style="margin-bottom:8px;">
+          <div>
+            <span class="eyebrow">Daily Completion</span>
+            <div class="hero-stat">${stats.overallPct}% <span>(${stats.doneSum}/${stats.allSum} tasks)</span></div>
+          </div>
+          <span class="chip-pill accent">Rank #${myRow?.rank || 1}</span>
+        </div>
+        <div class="progress-track" style="margin-bottom:12px;"><div class="progress-fill" style="width:${stats.overallPct}%;"></div></div>
+        ${cats.map(c => {
+          const cp = stats.byCat[c.key];
+          return `<div style="display:flex;align-items:center;gap:9px;margin-bottom:7px;"><button type="button" class="btn-ghost" style="width:72px;justify-content:flex-start;" onclick="switchTab('${c.key}')">${c.label}</button><div class="progress-track" style="flex:1;"><div class="progress-fill" style="width:${cp.pct}%;"></div></div><span style="font-size:0.74rem;color:var(--text-secondary);min-width:36px;text-align:right;">${cp.done}/${cp.total}</span></div>`;
+        }).join("")}
+      </section>
+      <section class="card">
+        <div class="grid-2">
+          <div style="padding:10px;border-radius:13px;background:var(--bg-subtle);border:1px solid var(--border-hairline);">
+            <div style="font-size:0.72rem;color:var(--text-secondary);">Protein Today</div>
+            <div style="font-size:1.05rem;font-weight:700;">${acc.diet.protein}g <span>/ ${m.proteinMin}g</span></div>
+          </div>
+          <div style="padding:10px;border-radius:13px;background:var(--bg-subtle);border:1px solid var(--border-hairline);">
+            <div style="font-size:0.72rem;color:var(--text-secondary);">Weight & BMI</div>
+            <div style="font-size:1.05rem;font-weight:700;">${acc.profile.weightKg || "—"} kg <span>(${m.bmi})</span></div>
+          </div>
+        </div>
+      </section>
+      ${renderCollapsibleAi("progress", "Progress Specialist", ["Next focus today?", "Protein & weight pace", "Leaderboard score tips"])}
+    `;
+  }
+
+  // =========================================================================
+  // 13. COLLAPSIBLE AI SPECIALIST DRAWER (OFFLINE SMART ENGINE + GEMINI 2.5)
+  // =========================================================================
+  function renderCollapsibleAi(cat, title, prompts) {
+    const acc = getActiveAccount();
+    const isOpen = !!acc?.aiOpen?.[cat];
+    const msgs = acc?.[cat]?.chat || [];
+    return `
+      <section class="ai-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;" onclick="toggleAiDrawer('${cat}')">
+          <div><span class="eyebrow" style="margin-bottom:1px;">AI Specialist</span><h3 class="card-title" style="font-size:0.94rem;">${title}</h3></div>
+          <button type="button" class="btn-ghost">${isOpen ? 'Minimize' : 'Ask AI'}</button>
+        </div>
+        ${isOpen ? `
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-hairline);">
+            <div class="pill-wrap">${prompts.map(q => `<button type="button" class="pill" onclick="askSpecialist('${cat}', ${JSON.stringify(q).replace(/"/g, '&quot;')})">${escapeHtml(q)}</button>`).join("")}</div>
+            <div class="ai-messages">${msgs.map(m => `<div class="msg-bubble ${m.role === 'user' ? 'msg-user' : 'msg-ai'}"><div>${escapeHtml(m.text)}</div>${(m.actions || []).length ? `<div>${m.actions.map(a => `<button type="button" class="action-chip" onclick="runAiAction('${escapeHtml(a.cmd)}')">${escapeHtml(a.label)}</button>`).join("")}</div>` : ""}</div>`).join("")}</div>
+            <div style="display:flex;gap:6px;"><input id="aiInput-${cat}" type="text" class="ios-input" placeholder="Ask..." onkeydown="if(event.key==='Enter') sendSpecialistInput('${cat}')" /><button type="button" class="btn-primary" onclick="sendSpecialistInput('${cat}')">Send</button></div>
+          </div>
+        ` : ""}
+      </section>
+    `;
+  }
+
+  window.runAiAction = cmd => {
+    const acc = getActiveAccount();
+    if (cmd === "diet_add_12") addProtein(12, "2 Eggs");
+    else if (cmd === "diet_add_15") addProtein(15, "Paneer");
+    else if (cmd === "train_check_warmup") { acc.training.checks.t_warmup = true; persistAndSync(false); renderCurrentTab(); }
+    else if (cmd === "debloat_rescue_done") markRescueDone();
+    else if (cmd === "skin_check_am") { acc.skin.checks.s_am_cleanse = true; acc.skin.checks.s_am_moist = true; acc.skin.checks.s_am_spf = true; persistAndSync(false); renderCurrentTab(); }
+    else if (cmd === "hair_copy_script") copyBarberScript();
+    else if (cmd === "prog_open_lb") setProgressSubTab("leaderboard");
+  };
+
+  function generateLocalReply(cat) {
+    const acc = getActiveAccount();
+    const m = computeAccountMetrics(acc);
+    if (cat === "diet") return { text: `You have ${Math.max(0, m.proteinMin - acc.diet.protein)}g left toward your ${m.proteinMin}g daily protein floor.`, actions: [{ label: "+12g Eggs", cmd: "diet_add_12" }] };
+    if (cat === "training") return { text: `Warm up 5–8 min first and alternate strength (3–4x/wk) with impact/conditioning without a treadmill.`, actions: [{ label: "✓ Warm-Up", cmd: "train_check_warmup" }] };
+    if (cat === "debloat") return { text: `Keep water, sodium, and paced meals steady—avoid dehydration stunts.`, actions: [{ label: "✓ Morning Rescue", cmd: "debloat_rescue_done" }] };
+    if (cat === "skin") return { text: `Use gentle cleansing, moisturizer, and SPF 50 PA++++ daily.`, actions: [{ label: "✓ AM Routine", cmd: "skin_check_am" }] };
+    if (cat === "hair") return { text: `Keep sides clean with a low taper fade and leave top length untouched.`, actions: [{ label: "Copy Script", cmd: "hair_copy_script" }] };
+    return { text: `You're at ${getOverallAccountStats(acc).overallPct}% completion today.`, actions: [{ label: "Leaderboard", cmd: "prog_open_lb" }] };
+  }
+
+  window.sendSpecialistInput = cat => {
+    const inp = document.getElementById(`aiInput-${cat}`);
+    if (!inp?.value.trim()) return;
+    const q = inp.value.trim(); inp.value = "";
+    askSpecialist(cat, q);
+  };
+
+  window.askSpecialist = async (cat, text) => {
+    const acc = getActiveAccount();
+    acc.aiOpen[cat] = true;
+    acc[cat].chat.push({ role: "user", text });
+    saveVaultLocal(); renderCurrentTab();
+    const fallback = generateLocalReply(cat);
+    if (!vault.apiKey) { acc[cat].chat.push({ role: "ai", text: fallback.text, actions: fallback.actions }); saveVaultLocal(); renderCurrentTab(); return; }
+    try {
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(vault.apiKey)}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: `User: ${acc.profile.displayName}, ${acc.profile.age}${acc.profile.sex[0]}, ${acc.profile.heightCm}cm, ${acc.profile.weightKg}kg, ${formatLocationClimate(acc.profile)}. Domain: ${cat}. Keep reply concise (2 sentences).\nQuestion: ${text}` }] }] })
+      });
+      const data = await resp.json();
+      acc[cat].chat.push({ role: "ai", text: data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || fallback.text, actions: fallback.actions });
+    } catch (_) { acc[cat].chat.push({ role: "ai", text: fallback.text, actions: fallback.actions }); }
+    saveVaultLocal(); renderCurrentTab();
+  };
+
+  function renderCurrentTab() {
+    updateGlobalHeader();
+    const main = document.getElementById("appMain");
+    if (!main) return;
+
+    if (!isAuthenticated()) {
+      main.innerHTML = renderSignInGateScreen();
+      return;
+    }
+
+    const acc = getActiveAccount();
+    if (!acc.surveyCompleted) {
+      main.innerHTML = renderOnboardingSurveyScreen();
+      return;
+    }
+
+    const tab = vault.activeTab || "diet";
+    document.body.setAttribute("data-theme", tab);
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
+
+    if (tab === "training") main.innerHTML = renderTrainingTab();
+    else if (tab === "debloat") main.innerHTML = renderDebloatTab();
+    else if (tab === "skin") main.innerHTML = renderSkinTab();
+    else if (tab === "hair") main.innerHTML = renderHairTab();
+    else if (tab === "progress") main.innerHTML = renderProgressTab();
+    else main.innerHTML = renderDietTab();
+  }
+
+  applyUiScale(vault.uiScale || 1);
+  renderCurrentTab();
+})();
+</script>
+</body>
+</html>
